@@ -564,6 +564,7 @@ function leadCard(l){
       <div class="row" style="margin-top:8px">
         <span class="small muted" style="margin-right:auto">Noch nicht gesendet</span>
         <button class="pri" data-mark="kontaktiert" title="Erst klicken, nachdem du die Nachricht selbst verschickt hast">Ich habe sie verschickt</button>
+        ${l.brief_pdf?`<button data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button>`:""}
         <button data-brief="1" title="Erst klicken, nachdem du den Brief abgeschickt hast">Brief verschickt</button>
         <button data-open="${l.id}">Details</button>
         <button class="danger" data-mark="verloren">Verwerfen</button>
@@ -670,6 +671,7 @@ document.addEventListener("click", async e => {
     await updateLead(card.dataset.id, {status:"kontakt"});
     return runAgent("texter", card.dataset.id);
   }
+  if(t.dataset.pdf) return briefOeffnen(t.dataset.pdf);
   if(t.dataset.brief && card){
     const now = new Date().toISOString();
     if(await updateLead(card.dataset.id, { brief_am:heute(), status:"kontaktiert", contacted_at:now })){ toast("Brief als verschickt eingetragen"); card.remove(); refresh(false); }
@@ -686,6 +688,14 @@ document.addEventListener("change", async e => {
   if(t.dataset.toggle){ await sb.from("lead_agents").update({enabled:t.checked}).eq("key",t.dataset.toggle); toast(t.checked?"Eingeschaltet":"Ausgeschaltet"); refresh(false); }
   if(t.dataset.f && t.closest(".lead")){ await updateLead(t.closest(".lead").dataset.id, {[t.dataset.f]: t.value}); toast("Text gespeichert"); }
 });
+
+// Brief als PDF: Fenster sofort öffnen, sonst blockt es das Handy
+async function briefOeffnen(pfad){
+  const w = window.open("", "_blank");
+  const { data, error } = await sb.storage.from("briefe").createSignedUrl(pfad, 600);
+  if(error || !data?.signedUrl){ w?.close(); return toast("Der Brief lässt sich gerade nicht öffnen"); }
+  if(w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+}
 
 // ---------- Firmen-Details ----------
 async function openLead(id){
@@ -708,7 +718,7 @@ async function openLead(id){
       <div><label for="dOn">Wann?</label><input id="dOn" type="date" value="${esc(l.next_on)}"></div>
       <div><label for="dTime">Uhrzeit (freiwillig)</label><input id="dTime" type="time" value="${esc(l.next_time?.slice(0,5))}"></div>
     </div>
-    <div class="grid2"><div><label for="dBrief">Brief verschickt am</label><input id="dBrief" type="date" value="${esc(l.brief_am)}"></div></div>
+    <div class="grid2"><div><label for="dBrief">Brief verschickt am</label><input id="dBrief" type="date" value="${esc(l.brief_am)}"></div>${l.brief_pdf?`<div><label>Brief</label><button data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button></div>`:""}</div>
     <dl class="kv" style="margin-top:16px">
       <dt>Social Media</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd>
       <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"–")} ${l.contact_role?`(${esc(l.contact_role)})`:""}</dd>
