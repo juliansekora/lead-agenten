@@ -11,94 +11,134 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff1ec,#1c1512);--panel:light-dark(#ffffff,#271e1a);--ink:light-dark(#1a1817,#f3ece8);--mute:light-dark(#6b605b,#b3a6a0);
 --line:light-dark(#ecd9d1,#3b2f2a);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e45a87);--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#a35200,#f0a04b);
---tealbg:light-dark(#e0f0f1,#16353a);--claretbg:light-dark(#f8e1e8,#3d1a26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--tealbg:light-dark(#e0f0f1,#16353a);--claretbg:light-dark(#f8e1e8,#3d1a26);--bar:light-dark(#1a1817,#0f0b09);--barink:#f3ece8;--barmute:#b3a6a0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
-h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px}h3{font-size:17px}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,3.6vw,36px)}h2{font-size:21px}h3{font-size:17px}
+p{margin:6px 0 0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:40px;font-weight:600}
-button:hover{border-color:var(--teal)}
-button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:40px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+button:hover,.btn:hover{border-color:var(--teal)}
+button.pri,.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
 button.danger{color:var(--claret)}
+button.sm{min-height:32px;padding:4px 10px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 input,select,textarea{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px}
 textarea{resize:vertical;line-height:1.45}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 5px}
 a{color:var(--teal)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.muted{color:var(--mute)}.small{font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.muted{color:var(--mute)}.small{font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .scroll{overflow-x:auto}
-header{background:var(--ink);color:var(--bg);padding:26px 0 22px}
-header .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:end;justify-content:space-between}
-header .muted{color:light-dark(#d8ccc6,#6b605b)}
-header button{background:transparent;color:inherit;border-color:light-dark(#4a403b,#c9bcb5)}
-header button.pri{background:var(--claret);border-color:var(--claret);color:#fff}
-.today{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px}
-.today b{display:block;font-size:28px;font-weight:800;line-height:1}
-.today span{font-size:13px}
-.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--tealbg);color:var(--teal)}
-.pill.off{background:var(--claretbg);color:var(--claret)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.hidden{display:none!important}
+
+/* Kopfleiste mit Menü – immer oben */
+.top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--barink)}
+.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-top:10px;padding-bottom:0}
+.brand{font-weight:800;font-size:18px;white-space:nowrap;padding-bottom:10px}
+.top .actions{margin-left:auto;display:flex;gap:8px;align-items:center;padding-bottom:10px}
+.top button{background:transparent;color:inherit;border-color:#4a403b;min-height:36px;padding:6px 12px}
+.top button.pri{background:var(--claret);border-color:var(--claret);color:#fff}
+nav.menu{display:flex;gap:2px;overflow-x:auto;order:3;flex:1 1 100%;scrollbar-width:none}
+nav.menu button{flex:none;border:0;border-radius:0;background:none;color:var(--barmute);border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap;min-height:44px}
+nav.menu button.on{color:var(--barink);border-bottom-color:var(--claret)}
+nav.menu .badge{background:var(--claret);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;line-height:18px;min-width:18px;text-align:center}
+@media(min-width:900px){nav.menu{order:0;flex:1 1 auto}.top .wrap{flex-wrap:nowrap}}
+@media(max-width:600px){.top #sysPill{display:none}.brand{font-size:16px}.top .actions button{font-size:14px;padding:5px 10px;min-height:34px}nav.menu button{padding:8px 11px}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;background:#16353a;color:#3fb3bd;white-space:nowrap}
+.pill.off{background:#3d1a26;color:#e45a87}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none;display:inline-block}
 .dot.ok{background:var(--ok)}.dot.err{background:var(--claret)}.dot.busy{background:var(--warn)}
-.setup{background:var(--claret);color:#fff;padding:18px 0}
-.setup ol{margin:8px 0 0;padding-left:20px}.setup a{color:#fff;font-weight:600}
-.setup code{background:rgba(255,255,255,.18);padding:1px 5px;border-radius:4px}
-section{padding:28px 0}
-.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+
+main{padding:26px 0 60px}
+.page-head{margin-bottom:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+.box h2+p,.box h3+p{color:var(--mute)}
+
+/* Einrichtung */
+.setup{border:2px solid var(--claret);background:var(--panel);border-radius:14px;padding:22px;margin-bottom:22px}
+.setup h2{color:var(--claret)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.step.done{border-color:var(--ok)}
+.step h3{display:flex;gap:8px;align-items:center}
+.step ol{margin:10px 0 0;padding-left:20px;font-size:15px}
+.step li{margin:4px 0}
+.step .doneMsg{color:var(--ok);font-weight:600;margin-top:8px}
+.notice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--claretbg);color:var(--claret);border-radius:12px;padding:14px 18px;margin-bottom:18px;font-weight:600}
+
+/* Kennzahlen */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:620px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.tile span{font-size:14px;color:var(--mute)}
+
+/* Ablauf der Agenten */
+.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
 @media(max-width:980px){.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.agents{grid-template-columns:minmax(0,1fr)}}
-.agent{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.agent{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .agent .num{font-size:13px;font-weight:800;color:var(--teal)}
-.agent .msg{font-size:14px;min-height:42px;flex:1 1 0}
-.agent .row:has(>.msg){flex-wrap:nowrap}
-.agent .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
-.agent .queue b{font-size:24px;font-weight:800;color:var(--ink);display:block;line-height:1}
-.switch{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;margin:0;color:var(--ink)}
-.switch input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;padding:0;border:0;cursor:pointer;flex:none}
-.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
-.switch input:checked{background:var(--teal)}.switch input:checked::after{left:21px}
-.funnel{display:grid;gap:6px;margin-top:14px}
-.fbar{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
-.fbar i{display:block;height:22px;border-radius:4px;background:var(--teal);min-width:2px}
+.agent .what{font-size:14px;color:var(--mute)}
+.agent .state{display:flex;gap:8px;align-items:flex-start;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.agent .state .dot{margin-top:6px}
+.agent .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+
+.funnel{display:grid;gap:6px;margin-top:12px}
+.fbar{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.fbar i{display:block;height:20px;border-radius:4px;background:var(--teal);min-width:2px}
 .fbar.out i{background:var(--line)}.fbar.win i{background:var(--claret)}
 .fbar b{text-align:right}
-nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto;margin-top:6px}
-nav.tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--mute)}
-nav.tabs button.on{color:var(--ink);border-bottom-color:var(--claret)}
-.cards{display:grid;gap:16px;margin-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.log{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.log li{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.log li .dot{margin-top:6px}
+.log time{color:var(--mute);white-space:nowrap}
+
+/* Nachrichten */
+.cards{display:grid;gap:16px}
 .lead{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
 @media(max-width:800px){.lead{grid-template-columns:minmax(0,1fr)}}
 .lead h3{font-size:20px}
-.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin-top:10px}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:10px 0 0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
-.score{display:inline-block;font-weight:800;border-radius:6px;padding:1px 7px;font-size:13px;background:var(--claretbg);color:var(--claret)}
-.score.lo{background:var(--tealbg);color:var(--teal)}
+.score{display:inline-block;font-weight:700;border-radius:6px;padding:1px 7px;font-size:13px;background:var(--tealbg);color:var(--teal)}
+.score.hi{background:var(--claretbg);color:var(--claret)}
 ul.hooks{margin:10px 0 0;padding-left:18px;font-size:14px}
 .msgbox{display:grid;gap:6px}
 .msgbox .row{justify-content:space-between}
-.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute);margin-top:18px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
+
 table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border-radius:12px;overflow:hidden}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
 tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--tealbg)}
 .status{font-size:13px;font-weight:600;white-space:nowrap}
-.filters{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:10px;margin-top:18px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:10px}
+@media(max-width:560px){.filters{grid-template-columns:minmax(0,1fr)}}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px}
+details.adv{margin-top:16px}
+details.adv summary{cursor:pointer;font-weight:700;padding:12px 0}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer;margin:6px 0;color:var(--ink)}
+.switch input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;padding:0;border:0;cursor:pointer;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--teal)}.switch input:checked::after{left:21px}
+
 dialog{border:0;border-radius:14px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(20,12,10,.55)}
-dialog .head{background:var(--ink);color:var(--bg);padding:18px 20px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+dialog .head{background:var(--bar);color:var(--barink);padding:18px 20px;display:flex;justify-content:space-between;gap:10px;align-items:start}
 dialog .head button{background:transparent;color:inherit;border-color:transparent;font-size:22px;padding:0 8px}
 dialog .body{padding:4px 20px 20px}
 .login{max-width:400px;margin:12vh auto;padding:0 20px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
-.hidden{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -108,152 +148,197 @@ dialog .body{padding:4px 20px 20px}
 
 <div id="loginView" class="login hidden">
   <h1>Lead-Agenten</h1>
-  <p class="muted" id="loginHint">Melde dich an. Beim ersten Mal: Konto anlegen. Neue Konten haben keinen Zugriff, bis sie serverseitig freigeschaltet werden.</p>
+  <p class="muted" id="loginHint">Melde dich mit deiner E-Mail und deinem Passwort an.</p>
   <form id="loginForm">
     <label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required>
     <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>
-    <p class="row"><button class="pri" type="submit">Anmelden</button><button type="button" id="signupBtn">Konto anlegen</button></p>
+    <p class="row" style="margin-top:16px"><button class="pri" type="submit">Anmelden</button><button type="button" id="signupBtn">Konto anlegen</button></p>
     <p id="loginErr" class="small" style="color:var(--claret)"></p>
   </form>
 </div>
 
 <div id="app" class="hidden">
-  <header>
+  <div class="top">
     <div class="wrap">
-      <div>
-        <div class="row"><span id="sysPill" class="pill"><span class="dot ok"></span>Läuft</span><span class="small muted">Aktualisiert <span id="upd">–</span></span></div>
-        <h1 style="margin-top:8px">Lead-Agenten</h1>
-        <div class="today">
-          <div><b id="tNew">0</b><span class="muted">neue Leads heute</span></div>
-          <div><b id="tReady">0</b><span class="muted">Nachrichten bereit</span></div>
-          <div><b id="tRuns">0</b><span class="muted">KI-Läufe heute</span></div>
-          <div><b id="tCost">0 $</b><span class="muted">Kosten heute (geschätzt)</span></div>
+      <div class="brand">Lead-Agenten</div>
+      <nav class="menu" id="tabs" aria-label="Menü">
+        <button data-t="ov" class="on">Übersicht</button>
+        <button data-t="ready">Nachrichten <span class="badge hidden" id="readyBadge">0</span></button>
+        <button data-t="all">Alle Firmen</button>
+        <button data-t="black">Sperrliste</button>
+        <button data-t="settings">Einstellungen</button>
+      </nav>
+      <div class="actions">
+        <span id="sysPill" class="pill"><span class="dot ok"></span>Läuft</span>
+        <button id="pauseBtn">Pausieren</button>
+        <button id="logoutBtn" title="Abmelden">Abmelden</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+
+    <!-- ===== Übersicht ===== -->
+    <section id="t-ov">
+      <div id="setup" class="setup hidden">
+        <h2>Fast geschafft – es fehlen noch deine 2 Schlüssel</h2>
+        <p>Ein Schlüssel ist wie ein Passwort für einen Dienst. Mit dem einen darf das System bei <strong>Google Maps</strong> nach Firmen suchen, mit dem anderen schreibt <strong>Claude</strong> die Nachrichten. Danach läuft alles von allein.</p>
+        <form id="keyForm">
+          <div class="steps">
+            <div class="step" id="stepA">
+              <h3><span id="stepAIcon">1</span> Claude-Schlüssel (für die Texte)</h3>
+              <div id="stepABody">
+                <ol>
+                  <li><a class="btn" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Seite öffnen ↗</a></li>
+                  <li>Auf <strong>„Create Key“</strong> klicken, einen Namen eingeben (z. B. „Lead-Agenten“) und den Schlüssel kopieren.</li>
+                  <li>Hier einfügen:</li>
+                </ol>
+                <input id="k_anthropic" type="password" autocomplete="off" placeholder="beginnt mit sk-ant-…" aria-label="Claude-Schlüssel">
+              </div>
+              <div class="doneMsg hidden" id="stepADone">✓ Eingetragen</div>
+            </div>
+            <div class="step" id="stepB">
+              <h3><span id="stepBIcon">2</span> Google-Schlüssel (für die Firmensuche)</h3>
+              <div id="stepBBody">
+                <ol>
+                  <li><a class="btn" href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener">Places API öffnen ↗</a> und auf <strong>„Aktivieren“</strong> klicken.</li>
+                  <li><a class="btn" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Anmeldedaten öffnen ↗</a> → <strong>„Anmeldedaten erstellen“</strong> → <strong>„API-Schlüssel“</strong> → kopieren.</li>
+                  <li>Hier einfügen:</li>
+                </ol>
+                <input id="k_google" type="password" autocomplete="off" placeholder="beginnt mit AIza…" aria-label="Google-Schlüssel">
+                <p class="small muted">Google verlangt einmalig ein Zahlungskonto. Die ersten paar tausend Suchen im Monat sind kostenlos.</p>
+              </div>
+              <div class="doneMsg hidden" id="stepBDone">✓ Eingetragen</div>
+            </div>
+          </div>
+          <p class="row" style="margin-top:16px"><button class="pri" type="submit">Schlüssel speichern</button><span class="small muted">Die Schlüssel werden sicher auf dem Server gespeichert und danach nie wieder angezeigt.</span></p>
+        </form>
+      </div>
+
+      <div id="pausedNote" class="notice hidden">Das System ist pausiert – es werden keine neuen Firmen gesucht. <button class="pri" data-resume>Jetzt starten</button></div>
+
+      <div class="tiles">
+        <div class="tile"><b id="tNew">0</b><span>Firmen heute gefunden</span></div>
+        <div class="tile"><b id="tReady">0</b><span>Nachrichten warten auf dich</span></div>
+        <div class="tile"><b id="tCost">0,00 $</b><span>KI-Kosten heute</span></div>
+      </div>
+
+      <div class="box">
+        <h2>So arbeitet das System</h2>
+        <p>Vier Helfer arbeiten nacheinander, alle paar Minuten – auch wenn dein Computer aus ist. Verschickt wird nie etwas: Die fertigen Nachrichten landen unter <strong>Nachrichten</strong>, du entscheidest.</p>
+        <div id="agents" class="agents"></div>
+      </div>
+
+      <div class="two">
+        <div class="box">
+          <h2 id="funnelTitle">Fortschritt</h2>
+          <div id="funnel" class="funnel"></div>
+        </div>
+        <div class="box">
+          <h2>Was zuletzt passiert ist</h2>
+          <ul class="log" id="logList"></ul>
         </div>
       </div>
-      <div class="row">
-        <button id="pauseBtn" class="pri">Starten</button>
-        <button id="logoutBtn">Abmelden</button>
-      </div>
-    </div>
-  </header>
+    </section>
 
-  <div id="setup" class="setup hidden"><div class="wrap">
-    <strong>Noch einzurichten, dann laufen die Agenten von allein:</strong>
-    <ol id="setupList"></ol>
-  </div></div>
+    <!-- ===== Nachrichten ===== -->
+    <section id="t-ready" class="hidden">
+      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Nachrichten zum Kopieren. Du kannst den Text vorher ändern. Nach dem Senden auf „Angeschrieben“ klicken.</p></div>
+      <div id="readyList"></div>
+    </section>
 
-  <section><div class="wrap">
-    <h2>Die vier Agenten</h2>
-    <p class="muted small" style="margin:6px 0 0">Laufen in der Cloud alle paar Minuten – auch wenn dein Rechner aus ist. Jeder gibt fertige Leads an den nächsten weiter.</p>
-    <div id="agents" class="agents"></div>
-  </div></section>
-
-  <section style="padding-top:0"><div class="wrap">
-    <h2 id="funnelTitle">Pipeline</h2>
-    <div id="funnel" class="funnel"></div>
-  </div></section>
-
-  <section style="padding-top:0"><div class="wrap">
-    <nav class="tabs" id="tabs">
-      <button data-t="ready" class="on">Bereit zum Senden</button>
-      <button data-t="all">Alle Leads</button>
-      <button data-t="log">Protokoll</button>
-      <button data-t="search">Suchen</button>
-      <button data-t="black">Blacklist</button>
-      <button data-t="settings">Einstellungen</button>
-    </nav>
-
-    <div id="t-ready"></div>
-
-    <div id="t-all" class="hidden">
+    <!-- ===== Alle Firmen ===== -->
+    <section id="t-all" class="hidden">
+      <div class="page-head"><h1>Alle Firmen</h1><p class="muted">Alles, was das System gefunden hat. Auf eine Zeile klicken für Details.</p></div>
       <div class="filters">
         <input id="q" type="search" placeholder="Suchen: Name, Stadt, Branche …">
-        <select id="fStatus"><option value="">Alle Status</option></select>
+        <select id="fStatus"><option value="">Alle</option></select>
       </div>
-      <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Firma</th><th>Status</th><th>Google</th><th>Social</th><th>Ansprechpartner</th><th>Ort</th></tr></thead><tbody id="allBody"></tbody></table></div>
+      <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Firma</th><th>Stand</th><th>Google</th><th>Social Media</th><th>Ansprechpartner</th><th>Ort</th></tr></thead><tbody id="allBody"></tbody></table></div>
       <p class="small muted" id="allCount"></p>
-    </div>
+    </section>
 
-    <div id="t-log" class="hidden">
-      <div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Zeit</th><th>Agent</th><th>Ergebnis</th><th>Kosten</th></tr></thead><tbody id="logBody"></tbody></table></div>
-    </div>
-
-    <div id="t-search" class="hidden">
-      <p class="muted small" style="margin-top:18px">Der Scout geht jede Kombination aus Branche × Stadt Seite für Seite durch (bis 60 Treffer pro Suche bei Google). Branchen und Städte stellst du unter Einstellungen ein.</p>
-      <div class="scroll"><table class="stack"><thead><tr><th>Suche</th><th>Seiten</th><th>Neue Leads</th><th>Stand</th><th></th></tr></thead><tbody id="searchBody"></tbody></table></div>
-    </div>
-
-    <div id="t-black" class="hidden">
-      <div class="box">
-        <h3>Nie anschreiben</h3>
-        <p class="small muted" style="margin:6px 0 0">Greift direkt in der Datenbank: Passt ein Lead auf einen Eintrag, wird er sofort auf „Gesperrt“ gesetzt – auch bestehende Leads, auch wenn er schon eine fertige Nachricht hat. Die Agenten überspringen gesperrte Firmen komplett.</p>
-        <form id="blForm" class="row" style="margin-top:14px;align-items:end">
-          <div style="flex:0 0 11em"><label for="blTyp">Art</label><select id="blTyp"><option value="email">E-Mail</option><option value="domain">Domain</option><option value="firma">Firmenname enthält</option><option value="stichwort">Stichwort</option></select></div>
-          <div style="flex:1 1 14em"><label for="blWert">Wert</label><input id="blWert" required placeholder="z. B. name@firma.de oder firma.de"></div>
-          <div style="flex:1 1 14em"><label for="blGrund">Grund (optional)</label><input id="blGrund" placeholder="z. B. Abmeldung 12.01."></div>
+    <!-- ===== Sperrliste ===== -->
+    <section id="t-black" class="hidden">
+      <div class="page-head"><h1>Sperrliste</h1><p class="muted">Diese Firmen und Adressen werden nie angeschrieben – auch keine Kanzleien, Notare oder anderen juristischen Firmen. Wer sich abmeldet, kommt hierher.</p></div>
+      <div class="box" style="margin-top:0">
+        <h3>Neuen Eintrag sperren</h3>
+        <form id="blForm" class="row" style="margin-top:6px;align-items:end">
+          <div style="flex:0 0 12em"><label for="blTyp">Was sperren?</label><select id="blTyp"><option value="email">E-Mail-Adresse</option><option value="domain">Webseite / Domain</option><option value="firma">Firmenname</option><option value="stichwort">Stichwort</option></select></div>
+          <div style="flex:1 1 14em"><label for="blWert">Eintrag</label><input id="blWert" required placeholder="z. B. name@firma.de oder firma.de"></div>
+          <div style="flex:1 1 14em"><label for="blGrund">Grund (optional)</label><input id="blGrund" placeholder="z. B. hat sich abgemeldet"></div>
           <button class="pri" type="submit">Sperren</button>
         </form>
       </div>
-      <div class="filters" style="grid-template-columns:minmax(0,1fr) 13em"><input id="blQ" type="search" placeholder="In der Blacklist suchen …"><select id="blF"><option value="">Alle Arten</option><option value="email">E-Mail</option><option value="domain">Domain</option><option value="firma">Firma</option><option value="stichwort">Stichwort</option></select></div>
-      <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Art</th><th>Wert</th><th>Grund</th><th>Seit</th><th></th></tr></thead><tbody id="blBody"></tbody></table></div>
-    </div>
+      <div class="filters" style="margin-top:16px"><input id="blQ" type="search" placeholder="In der Sperrliste suchen …"><select id="blF"><option value="">Alle</option><option value="email">E-Mail</option><option value="domain">Domain</option><option value="firma">Firma</option><option value="stichwort">Stichwort</option></select></div>
+      <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Art</th><th>Eintrag</th><th>Grund</th><th>Seit</th><th></th></tr></thead><tbody id="blBody"></tbody></table></div>
+    </section>
 
-    <div id="t-settings" class="hidden">
+    <!-- ===== Einstellungen ===== -->
+    <section id="t-settings" class="hidden">
+      <div class="page-head"><h1>Einstellungen</h1></div>
       <form id="setForm">
-        <div class="box">
-          <h3>Dein Profil – damit schreibt der Texter</h3>
+        <div class="box" style="margin-top:0">
+          <h2>Über dich</h2>
+          <p>Damit unterschreibt das System die Nachrichten.</p>
           <div class="grid2">
-            <div><label for="s_name">Dein Name</label><input id="s_name" placeholder="z. B. Julian"></div>
+            <div><label for="s_name">Dein Name</label><input id="s_name"></div>
             <div><label for="s_firma">Firma</label><input id="s_firma"></div>
           </div>
-          <label for="s_leistung">Was du anbietest (1–2 Sätze)</label><textarea id="s_leistung" rows="2"></textarea>
+          <label for="s_leistung">Was du anbietest (1–2 Sätze)</label><textarea id="s_leistung" rows="3"></textarea>
           <div class="grid2">
-            <div><label for="s_portfolio">Portfolio-Link (optional)</label><input id="s_portfolio" type="url" placeholder="https://…"></div>
-            <div><label for="s_anrede">Anrede</label><select id="s_anrede"><option>Sie</option><option>Du</option></select></div>
-            <div><label for="s_ton">Tonalität</label><input id="s_ton"></div>
-            <div><label for="s_cta">Nächster Schritt, den du willst</label><input id="s_cta"></div>
+            <div><label for="s_portfolio">Link zu deinen Arbeiten</label><input id="s_portfolio" type="url" placeholder="https://…"></div>
+            <div><label for="s_anrede">Anrede in den Nachrichten</label><select id="s_anrede"><option value="Du">Du</option><option value="Sie">Sie</option></select></div>
           </div>
         </div>
         <div class="box">
-          <h3>Zielgruppe</h3>
+          <h2>Wen das System sucht</h2>
           <div class="grid2">
-            <div><label for="s_branchen">Branchen (eine pro Zeile)</label><textarea id="s_branchen" rows="7"></textarea></div>
-            <div><label for="s_staedte">Städte / Orte (eine pro Zeile)</label><textarea id="s_staedte" rows="7"></textarea></div>
-            <div><label for="s_rmin">Google-Bewertungen mindestens</label><input id="s_rmin" type="number" min="0"></div>
-            <div><label for="s_rmax">Google-Bewertungen höchstens</label><input id="s_rmax" type="number" min="1"></div>
-            <div><label for="s_score">Social-Score höchstens (0 = gar nichts, 100 = Profi)</label><input id="s_score" type="number" min="0" max="100"></div>
-            <div><label class="switch" style="margin-top:42px"><input id="s_web" type="checkbox"> Nur Firmen mit eigener Webseite</label></div>
+            <div><label for="s_staedte">Städte (eine pro Zeile)</label><textarea id="s_staedte" rows="8"></textarea></div>
+            <div><label for="s_branchen">Branchen (eine pro Zeile)</label><textarea id="s_branchen" rows="8"></textarea></div>
+            <div><label for="s_rmin">Mindestens so viele Google-Bewertungen</label><input id="s_rmin" type="number" min="0"></div>
+            <div><label for="s_rmax">Höchstens so viele Google-Bewertungen</label><input id="s_rmax" type="number" min="1"></div>
           </div>
         </div>
-        <div class="box">
-          <h3>Tempo & Kosten</h3>
+
+        <details class="adv box">
+          <summary>Erweitert (musst du normalerweise nicht ändern)</summary>
           <div class="grid2">
-            <div><label for="s_daily">Neue Leads pro Tag (max.)</label><input id="s_daily" type="number" min="0"></div>
-            <div><label for="s_ai">KI-Läufe pro Tag (max.)</label><input id="s_ai" type="number" min="0"></div>
+            <div><label for="s_ton">Ton der Nachrichten</label><input id="s_ton"></div>
+            <div><label for="s_cta">Was du als nächsten Schritt willst</label><input id="s_cta"></div>
+            <div><label for="s_score">Wie aktiv darf die Firma auf Social Media höchstens sein? (0 = gar nicht, 100 = Profi)</label><input id="s_score" type="number" min="0" max="100"></div>
+            <div><label class="switch" style="margin-top:40px"><input id="s_web" type="checkbox"> Nur Firmen mit eigener Webseite</label></div>
+            <div><label for="s_daily">Höchstens so viele neue Firmen pro Tag</label><input id="s_daily" type="number" min="0"></div>
+            <div><label for="s_ai">Höchstens so viele KI-Aufrufe pro Tag</label><input id="s_ai" type="number" min="0"></div>
             <div><label for="s_model">KI-Modell</label><select id="s_model">
-              <option value="claude-opus-5-5">Claude Opus 5.5 – beste Qualität (ca. 0,15–0,25 $ pro Lead)</option>
-              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 – gut & günstiger (ca. 0,08–0,12 $)</option>
-              <option value="claude-haiku-5-5">Claude Haiku 5.5 – sehr günstig (ca. 0,03–0,05 $)</option>
+              <option value="claude-opus-5-5">Opus 5.5 – beste Texte (ca. 0,15–0,25 $ pro Firma)</option>
+              <option value="claude-sonnet-5-5">Sonnet 5.5 – gut und günstiger (ca. 0,08–0,12 $)</option>
+              <option value="claude-haiku-5-5">Haiku 5.5 – sehr günstig (ca. 0,03–0,05 $)</option>
             </select></div>
-            <div><label>Ø Kosten pro Lead bisher</label><p id="avgCost" style="margin:8px 0 0;font-weight:800;font-size:22px">–</p></div>
+            <div><label>Bisher im Schnitt pro Firma</label><p id="avgCost" style="margin:8px 0 0;font-weight:800;font-size:22px">–</p></div>
           </div>
-        </div>
-        <p class="row" style="margin-top:18px"><button class="pri" type="submit">Speichern</button><span id="saved" class="small muted"></span></p>
+          <h3 style="margin-top:22px">Helfer einzeln an/aus</h3>
+          <div id="agentToggles"></div>
+          <h3 style="margin-top:22px">Suchfortschritt</h3>
+          <p class="small muted">Jede Kombination aus Branche und Stadt wird bei Google Seite für Seite durchsucht (höchstens 3 Seiten).</p>
+          <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Suche</th><th>Seiten</th><th>Neue Firmen</th><th>Stand</th><th></th></tr></thead><tbody id="searchBody"></tbody></table></div>
+        </details>
+
+        <p class="row" style="margin-top:18px"><button class="pri" type="submit">Einstellungen speichern</button><span id="saved" class="small muted"></span></p>
       </form>
+
       <div class="box">
-        <h3>API-Schlüssel</h3>
-        <p class="small muted">Die Schlüssel werden nur auf dem Server gespeichert (in deiner Supabase-Datenbank, für niemanden sonst lesbar) und im Dashboard nie wieder angezeigt.</p>
-        <div id="keys" class="kv"></div>
-        <form id="keyForm">
-          <div class="grid2">
-            <div><label for="k_anthropic">Anthropic-Schlüssel</label><input id="k_anthropic" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="small muted" style="margin:4px 0 0"><a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Schlüssel erstellen →</a></p></div>
-            <div><label for="k_google">Google-Places-Schlüssel</label><input id="k_google" type="password" autocomplete="off" placeholder="AIza…"><p class="small muted" style="margin:4px 0 0"><a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener">Places API (New) aktivieren</a> · <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Schlüssel erstellen →</a></p></div>
-          </div>
-          <p class="row" style="margin-top:14px"><button class="pri" type="submit">Schlüssel speichern</button><span class="small muted">Leere Felder bleiben unverändert. Gespeicherte Schlüssel werden nie wieder angezeigt.</span></p>
+        <h2>Schlüssel</h2>
+        <dl id="keys" class="kv"></dl>
+        <p class="small muted">Zum Ändern: Neuen Schlüssel hier einfügen und speichern. Leere Felder bleiben, wie sie sind.</p>
+        <form id="keyForm2" class="grid2">
+          <div><label for="k2_anthropic">Claude-Schlüssel</label><input id="k2_anthropic" type="password" autocomplete="off"></div>
+          <div><label for="k2_google">Google-Schlüssel</label><input id="k2_google" type="password" autocomplete="off"></div>
+          <p class="row" style="margin-top:14px"><button type="submit">Schlüssel speichern</button></p>
         </form>
       </div>
-    </div>
-  </div></section>
+    </section>
+  </main>
 </div>
 
 <dialog id="dlg"><div class="head"><div><h2 id="dTitle"></h2><div id="dSub" class="small"></div></div><button id="dClose" aria-label="Schließen">×</button></div><div class="body" id="dBody"></div></dialog>
@@ -267,24 +352,30 @@ const KEY = "sb_publishable_w5lu9WQHHYdTsKdL4EuAGA_KJVXl3oT";
 const sb = supabase.createClient(URL_, KEY);
 
 const ST = {
-  neu:{l:"Neu",c:"var(--mute)"}, qualifiziert:{l:"Qualifiziert",c:"var(--teal)"}, aussortiert:{l:"Aussortiert",c:"var(--mute)"},
-  kontakt:{l:"Kontakt gefunden",c:"var(--teal)"}, bereit:{l:"Bereit",c:"var(--claret)"}, kontaktiert:{l:"Kontaktiert",c:"var(--ink)"},
-  antwort:{l:"Antwort",c:"var(--ok)"}, gewonnen:{l:"Kunde 🎉",c:"var(--ok)"}, verloren:{l:"Kein Interesse",c:"var(--mute)"}, fehler:{l:"Fehler",c:"var(--claret)"}, gesperrt:{l:"Gesperrt (Blacklist)",c:"var(--claret)"}
+  neu:{l:"Gefunden",c:"var(--mute)"}, qualifiziert:{l:"Passt",c:"var(--teal)"}, aussortiert:{l:"Passt nicht",c:"var(--mute)"},
+  kontakt:{l:"Kontakt gefunden",c:"var(--teal)"}, bereit:{l:"Nachricht fertig",c:"var(--claret)"}, kontaktiert:{l:"Angeschrieben",c:"var(--ink)"},
+  antwort:{l:"Hat geantwortet",c:"var(--ok)"}, gewonnen:{l:"Kunde 🎉",c:"var(--ok)"}, verloren:{l:"Kein Interesse",c:"var(--mute)"}, fehler:{l:"Fehler",c:"var(--claret)"}, gesperrt:{l:"Gesperrt",c:"var(--claret)"}
 };
 const FLOW = ["neu","qualifiziert","kontakt","bereit","kontaktiert","antwort","gewonnen"];
 const QUEUE = {social:"neu",contact:"qualifiziert",texter:"kontakt"};
-const AGENT_NAMES = {scout:"Scout",social:"Social-Analyst",contact:"Kontakt-Finder",texter:"Texter"};
+const AG = {
+  scout:{n:"Firmen finden", d:"Sucht bei Google Maps nach Firmen in deinen Städten mit genug Bewertungen."},
+  social:{n:"Social Media prüfen", d:"Schaut, ob die Firma Instagram, TikTok & Co. kaum nutzt. Nur dann geht's weiter."},
+  contact:{n:"Ansprechpartner finden", d:"Sucht auf der Webseite (Impressum) nach Inhaber, E-Mail und Telefon."},
+  texter:{n:"Nachricht schreiben", d:"Schreibt eine kurze, persönliche Nachricht für dich – verschickt aber nichts."},
+};
+const agName = k => AG[k]?.n || k;
 
-let S = {settings:null, agents:[], counts:{}, statusCounts:{}, leads:[], keys:null, tab:"ready", busy:{}};
+let S = {settings:null, agents:[], counts:{}, statusCounts:{}, leads:[], keys:null, tab:"ov", busy:{}};
 const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => { try { const x = new URL(String(u||"")); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
 const link = (u, label) => { const h = safeUrl(u); return h ? `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label); };
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),2200); };
+const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),2400); };
 const ago = d => { if(!d) return "noch nie"; const s=(Date.now()-new Date(d))/1000; if(s<60) return "gerade eben"; if(s<3600) return `vor ${Math.round(s/60)} Min.`; if(s<86400) return `vor ${Math.round(s/3600)} Std.`; return new Date(d).toLocaleDateString("de-DE"); };
 const money = n => `${Number(n||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} $`;
-const stars = l => l.rating ? `★ ${String(l.rating).replace(".",",")} · ${l.reviews} Bew.` : "–";
-const scoreTag = s => s==null ? "–" : `<span class="score ${s<=30?"lo":""}">${s}</span>`;
+const stars = l => l.rating ? `★ ${String(l.rating).replace(".",",")} (${l.reviews} Bewertungen)` : "–";
+const scoreTag = s => s==null ? "–" : `<span class="score ${s>30?"hi":""}">${s<=15?"kaum aktiv":s<=30?"wenig aktiv":s<=50?"teils aktiv":"aktiv"} · ${s}/100</span>`;
 const statusTag = s => `<span class="status" style="color:${ST[s]?.c}">${esc(ST[s]?.l||s)}</span>`;
 
 async function copy(text){ try{ await navigator.clipboard.writeText(text); toast("Kopiert"); }catch{ toast("Kopieren nicht möglich – bitte markieren"); } }
@@ -294,7 +385,7 @@ async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){ $("loginView").classList.remove("hidden"); $("app").classList.add("hidden"); return; }
   const { data: ok, error } = await sb.rpc("lead_claim_admin");
-  if(error || !ok){ $("loginView").classList.remove("hidden"); $("loginErr").textContent = "Angemeldet, aber dieses Konto ist noch nicht freigeschaltet. Sag Claude Bescheid, dann wird es freigeschaltet – danach einfach neu laden."; await sb.auth.signOut(); return; }
+  if(error || !ok){ $("loginView").classList.remove("hidden"); $("loginErr").textContent = "Angemeldet, aber dieses Konto ist noch nicht freigeschaltet."; await sb.auth.signOut(); return; }
   $("loginView").classList.add("hidden"); $("app").classList.remove("hidden");
   await refresh(true);
   setInterval(()=>refresh(false), 10000);
@@ -308,12 +399,12 @@ $("loginForm").addEventListener("submit", async e => {
 $("signupBtn").addEventListener("click", async () => {
   $("loginErr").textContent = "";
   const email = $("email").value.trim(), password = $("pw").value;
-  if(!email || password.length < 12){ $("loginErr").textContent = "Bitte E-Mail und ein Passwort mit mindestens 12 Zeichen eingeben (nicht dasselbe wie woanders)."; return; }
+  if(!email || password.length < 12){ $("loginErr").textContent = "Bitte E-Mail und ein Passwort mit mindestens 12 Zeichen eingeben."; return; }
   const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin + location.pathname } });
   if(error){ $("loginErr").textContent = "Konto anlegen fehlgeschlagen: " + error.message; return; }
   if(data.session) return boot();
   $("loginErr").style.color = "var(--teal)";
-  $("loginErr").textContent = "Fast fertig: Bestätige den Link in der E-Mail von Supabase (falls danach eine Fehlerseite kommt, ist das egal – das Konto ist trotzdem bestätigt). Dann hier anmelden.";
+  $("loginErr").textContent = "Fast fertig: Bestätige den Link in der E-Mail. Kommt danach eine Fehlerseite, ist das egal – dann hier anmelden.";
 });
 $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
@@ -328,83 +419,88 @@ async function refresh(full){
   if(st.error){ toast("Fehler beim Laden: " + st.error.message); return; }
   S.settings = st.data.data; S.agents = ag.data||[]; S.counts = cnt.data||{};
   S.statusCounts = {}; for(const r of sc.data||[]) S.statusCounts[r.status]=(S.statusCounts[r.status]||0)+1;
-  if(full || !S.keys){ const r = await sb.functions.invoke("lead-agents",{body:{action:"status"}}); S.keys = r.data || {anthropic:false,google:false}; }
+  if(full || !S.keys?.anthropic || !S.keys?.google){ const r = await sb.functions.invoke("lead-agents",{body:{action:"status"}}); S.keys = r.data || {anthropic:false,google:false}; }
   if(full) fillSettings();
   renderHeader(); renderSetup(); renderAgents(); renderFunnel();
   if(S.tab!=="settings") await loadTab();
-  $("upd").textContent = new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 }
 
 function renderHeader(){
   const p = S.settings.paused;
   $("sysPill").className = "pill" + (p?" off":"");
-  $("sysPill").innerHTML = `<span class="dot ${p?"err":"ok"}"></span>${p?"Pausiert":"Läuft automatisch"}`;
+  $("sysPill").innerHTML = `<span class="dot ${p?"err":"ok"}"></span>${p?"Pausiert":"Läuft"}`;
   $("pauseBtn").textContent = p ? "Starten" : "Pausieren";
   $("pauseBtn").className = p ? "pri" : "";
+  const ready = S.statusCounts.bereit || 0;
   $("tNew").textContent = S.counts.new_leads ?? 0;
-  $("tRuns").textContent = S.counts.ai_runs ?? 0;
+  $("tReady").textContent = ready;
   $("tCost").textContent = money(S.counts.cost_usd);
-  $("tReady").textContent = S.statusCounts.bereit || 0;
+  $("readyBadge").textContent = ready; $("readyBadge").classList.toggle("hidden", !ready);
 }
 
 function renderSetup(){
-  const items = [];
-  if(!S.keys?.anthropic) items.push(`Anthropic-Schlüssel unter <strong>Einstellungen → API-Schlüssel</strong> eintragen (erstellen auf <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>).`);
-  if(!S.keys?.google) items.push(`Google-Places-Schlüssel unter <strong>Einstellungen → API-Schlüssel</strong> eintragen (<a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener">Places API (New) aktivieren</a>, dann <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Schlüssel erstellen</a>).`);
-  if(!S.settings.profil?.name) items.push(`Unter <strong>Einstellungen</strong> deinen Namen, dein Angebot und deine Städte eintragen.`);
-  if(S.settings.paused) items.push(`Oben auf <strong>Starten</strong> klicken.`);
-  $("setup").classList.toggle("hidden", !items.length);
-  $("setupList").innerHTML = items.map(i=>`<li>${i}</li>`).join("");
+  const a = !!S.keys?.anthropic, g = !!S.keys?.google;
+  $("setup").classList.toggle("hidden", a && g);
+  for(const [id, done] of [["A",a],["B",g]]){
+    $("step"+id).classList.toggle("done", done);
+    $("step"+id+"Body").classList.toggle("hidden", done);
+    $("step"+id+"Done").classList.toggle("hidden", !done);
+    $("step"+id+"Icon").textContent = done ? "✓" : (id==="A"?"1":"2");
+  }
+  $("pausedNote").classList.toggle("hidden", !(S.settings.paused && a && g));
 }
 
 function renderAgents(){
+  const keysMissing = !S.keys?.anthropic || !S.keys?.google;
   $("agents").innerHTML = S.agents.map((a,i) => {
     const fresh = a.last_run_at && (Date.now()-new Date(a.last_run_at)) < 20*60000;
-    const dot = a.last_ok===false ? "err" : S.busy[a.key] ? "busy" : fresh ? "ok" : "";
+    const dot = S.busy[a.key] ? "busy" : a.last_ok===false ? "err" : fresh ? "ok" : "";
     const q = a.key==="scout" ? null : (S.statusCounts[QUEUE[a.key]]||0);
+    let msg = S.busy[a.key] ? "Arbeitet gerade …" : !a.enabled ? "Ausgeschaltet" : keysMissing && a.last_ok===false ? "Wartet auf die Schlüssel" : a.last_message || "Noch nicht gelaufen";
     return `<div class="agent">
-      <div class="row" style="justify-content:space-between"><span class="num">Agent ${i+1}</span><label class="switch"><input type="checkbox" data-toggle="${a.key}" ${a.enabled?"checked":""} aria-label="${esc(a.name)} aktiv"> aktiv</label></div>
-      <div><h3>${esc(a.name)}</h3><div class="small muted">${esc(a.beschreibung)}</div></div>
-      <div class="row" style="gap:8px;align-items:start"><span class="dot ${dot}" style="margin-top:7px"></span><div class="msg">${esc(S.busy[a.key] ? "Arbeitet gerade …" : a.last_message || "Noch nicht gelaufen")}</div></div>
-      <div class="meta"><div class="queue">${q==null ? `<b>${S.counts.new_leads??0}</b>heute gefunden` : `<b>${q}</b>in der Warteschlange`}</div><div style="text-align:right">${ago(a.last_run_at)}</div></div>
-      <button data-run="${a.key}">Jetzt ausführen</button>
+      <span class="num">Schritt ${i+1}</span>
+      <h3>${esc(agName(a.key))}</h3>
+      <div class="what">${esc(AG[a.key]?.d || a.beschreibung)}</div>
+      <div class="state"><span class="dot ${dot}"></span><div>${esc(msg)}</div></div>
+      <div class="foot"><span>${q==null ? "" : `${q} warten · `}${ago(a.last_run_at)}</span><button class="sm" data-run="${a.key}" ${keysMissing?"disabled":""}>Jetzt</button></div>
     </div>`;
   }).join("");
 }
 
 function renderFunnel(){
   const total = Object.values(S.statusCounts).reduce((a,b)=>a+b,0);
-  $("funnelTitle").textContent = total ? `Pipeline – ${total} Firmen gefunden` : "Pipeline";
+  $("funnelTitle").textContent = total ? `Fortschritt – ${total} Firmen` : "Fortschritt";
+  if(!total){ $("funnel").innerHTML = `<p class="muted">Noch keine Firmen. Sobald die Schlüssel drin sind, geht es los.</p>`; return; }
   const reached = st => FLOW.slice(FLOW.indexOf(st)).reduce((a,k)=>a+(S.statusCounts[k]||0),0);
   const rows = [
     ["Gefunden", total, ""],
-    ["Passt (wenig Social)", reached("qualifiziert"), ""],
+    ["Passt (wenig Social Media)", reached("qualifiziert"), ""],
     ["Kontakt gefunden", reached("kontakt"), ""],
     ["Nachricht fertig", reached("bereit"), ""],
     ["Angeschrieben", reached("kontaktiert"), ""],
-    ["Antwort", reached("antwort"), ""],
+    ["Hat geantwortet", reached("antwort"), ""],
     ["Kunde", S.statusCounts.gewonnen||0, "win"],
-    ["Aussortiert", S.statusCounts.aussortiert||0, "out"],
-    ["Gesperrt (Blacklist)", S.statusCounts.gesperrt||0, "out"],
+    ["Passt nicht", S.statusCounts.aussortiert||0, "out"],
+    ["Gesperrt", S.statusCounts.gesperrt||0, "out"],
   ];
-  const max = Math.max(1,total);
-  $("funnel").innerHTML = rows.map(([l,n,c]) => `<div class="fbar ${c}"><span>${l}</span><i style="width:${Math.max(n?2:0,n/max*100)}%"></i><b>${n}</b></div>`).join("");
+  $("funnel").innerHTML = rows.map(([l,n,c]) => `<div class="fbar ${c}"><span>${l}</span><i style="width:${Math.max(n?2:0,n/total*100)}%"></i><b>${n}</b></div>`).join("");
 }
 
-// ---------- Tabs ----------
-$("tabs").addEventListener("click", e => {
-  const b = e.target.closest("button[data-t]"); if(!b) return;
-  S.tab = b.dataset.t;
-  for(const x of $("tabs").children) x.classList.toggle("on", x===b);
-  for(const t of ["ready","all","log","search","black","settings"]) $("t-"+t).classList.toggle("hidden", t!==S.tab);
-  if(S.tab==="settings") fillSettings(); else loadTab();
-});
+// ---------- Menü ----------
+const TABS = ["ov","ready","all","black","settings"];
+function showTab(t){
+  S.tab = t;
+  for(const x of $("tabs").children) x.classList.toggle("on", x.dataset.t===t);
+  for(const k of TABS) $("t-"+k).classList.toggle("hidden", k!==t);
+  window.scrollTo({top:0});
+  if(t==="settings"){ fillSettings(); renderSearch(); } else loadTab();
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
 
 async function loadTab(){
+  if(S.tab==="ov") return renderLog();
   if(S.tab==="ready") return renderReady();
   if(S.tab==="all") return renderAll();
-  if(S.tab==="log") return renderLog();
-  if(S.tab==="search") return renderSearch();
   if(S.tab==="black") return renderBlack();
 }
 
@@ -414,13 +510,13 @@ async function renderBlack(){
   const q = $("blQ").value.trim().toLowerCase(), f = $("blF").value;
   const { data } = await sb.from("lead_blacklist").select("*").order("created_at",{ascending:false});
   const rows = (data||[]).filter(b => (!f || b.typ===f) && (!q || (b.wert+" "+(b.grund||"")).toLowerCase().includes(q)));
-  $("blBody").innerHTML = rows.map(b => `<tr><td>${esc(BL_T[b.typ])}</td><td><strong>${esc(b.wert)}</strong></td><td class="small">${esc(b.grund||"")}</td><td class="small">${new Date(b.created_at).toLocaleDateString("de-DE")}</td><td><button class="danger" data-unbl="${b.id}">Entfernen</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Keine Einträge.</td></tr>`;
+  $("blBody").innerHTML = rows.map(b => `<tr><td>${esc(BL_T[b.typ])}</td><td><strong>${esc(b.wert)}</strong></td><td class="small">${esc(b.grund||"")}</td><td class="small">${new Date(b.created_at).toLocaleDateString("de-DE")}</td><td><button class="sm danger" data-unbl="${b.id}">Entfernen</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Keine Einträge.</td></tr>`;
 }
 $("blForm").addEventListener("submit", async e => {
   e.preventDefault();
   const { error } = await sb.from("lead_blacklist").insert({ typ:$("blTyp").value, wert:$("blWert").value, grund:$("blGrund").value.trim()||null });
-  if(error) return toast(error.code==="23505" ? "Steht schon auf der Blacklist" : "Fehler: "+error.message);
-  $("blWert").value=""; $("blGrund").value=""; toast("Gesperrt – passende Leads wurden aussortiert"); renderBlack(); refresh(false);
+  if(error) return toast(error.code==="23505" ? "Steht schon auf der Sperrliste" : "Fehler: "+error.message);
+  $("blWert").value=""; $("blGrund").value=""; toast("Gesperrt"); renderBlack(); refresh(false);
 });
 $("blQ").addEventListener("input", renderBlack); $("blF").addEventListener("change", renderBlack);
 
@@ -428,13 +524,12 @@ async function renderReady(){
   if(document.activeElement?.closest?.("#t-ready textarea, #t-ready input")) return; // nicht beim Tippen neu zeichnen
   const { data } = await sb.from("lead_leads").select("*").eq("status","bereit").order("updated_at",{ascending:false}).limit(50);
   S.leads = data||[];
-  if(!S.leads.length){ $("t-ready").innerHTML = `<div class="empty">Noch keine fertigen Nachrichten. Sobald der Texter etwas geschrieben hat, erscheint es hier – mit Kopier-Button.</div>`; return; }
-  $("t-ready").innerHTML = `<div class="cards">${S.leads.map(leadCard).join("")}</div>`;
+  if(!S.leads.length){ $("readyList").innerHTML = `<div class="empty">Noch keine fertigen Nachrichten. Sobald eine geschrieben ist, erscheint sie hier – mit Kopieren-Knopf.</div>`; return; }
+  $("readyList").innerHTML = `<div class="cards">${S.leads.map(leadCard).join("")}</div>`;
 }
 
 function socialLinks(l){
-  const p = (l.social?.platforms||[]).filter(x=>x.url);
-  return p.map(x=>link(x.url, x.name)).join(" · ");
+  return (l.social?.platforms||[]).filter(x=>safeUrl(x.url)).map(x=>link(x.url, x.name)).join(" · ");
 }
 
 function leadCard(l){
@@ -444,22 +539,22 @@ function leadCard(l){
       <h3 style="margin-top:4px">${esc(l.name)}</h3>
       <dl class="kv">
         <dt>Google</dt><dd>${stars(l)}</dd>
-        <dt>Social-Score</dt><dd>${scoreTag(l.social_score)} <span class="small muted">${esc(l.social_summary)}</span></dd>
+        <dt>Social Media</dt><dd>${scoreTag(l.social_score)}<div class="small muted">${esc(l.social_summary)}</div></dd>
         <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"unbekannt")}${l.contact_role?` <span class="muted">(${esc(l.contact_role)})</span>`:""}</dd>
-        <dt>E-Mail</dt><dd>${l.contact_email?`${esc(l.contact_email)} <button class="small" style="min-height:30px;padding:2px 8px" data-copy="${esc(l.contact_email)}">Kopieren</button>`:"–"}</dd>
+        <dt>E-Mail</dt><dd>${l.contact_email?`${esc(l.contact_email)} <button class="sm" data-copy="${esc(l.contact_email)}">Kopieren</button>`:"–"}</dd>
         <dt>Telefon</dt><dd>${esc(l.contact_phone||l.telefon||"–")}</dd>
         <dt>Links</dt><dd>${l.website?link(l.website,"Webseite"):""}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}${socialLinks(l)?" · "+socialLinks(l):""}</dd>
       </dl>
-      ${(l.hooks||[]).length?`<ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
+      ${(l.hooks||[]).length?`<div class="small" style="margin-top:10px;font-weight:600">Aufhänger fürs Gespräch</div><ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
     </div>
     <div class="msgbox">
-      <div class="row"><strong>Instagram / WhatsApp</strong><button data-copyf="dm">DM kopieren</button></div>
+      <div class="row"><strong>Instagram / WhatsApp</strong><button class="sm" data-copyf="dm">Kopieren</button></div>
       <textarea rows="5" data-f="message_dm">${esc(l.message_dm)}</textarea>
-      <div class="row" style="margin-top:8px"><strong>E-Mail</strong><button data-copyf="mail">E-Mail kopieren</button></div>
+      <div class="row" style="margin-top:8px"><strong>E-Mail</strong><button class="sm" data-copyf="mail">Kopieren</button></div>
       <input data-f="message_email_subject" value="${esc(l.message_email_subject)}" aria-label="Betreff">
       <textarea rows="7" data-f="message_email">${esc(l.message_email)}</textarea>
       <div class="row" style="margin-top:8px">
-        <button class="pri" data-mark="kontaktiert">Als angeschrieben markieren</button>
+        <button class="pri" data-mark="kontaktiert">✓ Angeschrieben</button>
         <button data-rerun="texter">Neu schreiben</button>
         <button data-open="${l.id}">Details</button>
         <button class="danger" data-mark="verloren">Verwerfen</button>
@@ -472,30 +567,30 @@ async function renderAll(){
   const q = $("q").value.trim(), f = $("fStatus").value;
   let req = sb.from("lead_leads").select("id,name,status,rating,reviews,social_score,contact_name,stadt,branche,updated_at",{count:"exact"}).order("updated_at",{ascending:false}).limit(200);
   if(f) req = req.eq("status", f);
-  if(q) req = req.or(`name.ilike.%${q.replace(/[%,()]/g," ")}%,stadt.ilike.%${q.replace(/[%,()]/g," ")}%,branche.ilike.%${q.replace(/[%,()]/g," ")}%`);
+  if(q){ const s = q.replace(/[%,()]/g," "); req = req.or(`name.ilike.%${s}%,stadt.ilike.%${s}%,branche.ilike.%${s}%`); }
   const { data, count } = await req;
-  $("allBody").innerHTML = (data||[]).map(l => `<tr class="click" data-open="${l.id}"><td><strong>${esc(l.name)}</strong><div class="small muted">${esc(l.branche)}</div></td><td>${statusTag(l.status)}</td><td>${stars(l)}</td><td>${scoreTag(l.social_score)}</td><td>${esc(l.contact_name||"–")}</td><td>${esc(l.stadt)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Keine Leads gefunden.</td></tr>`;
-  $("allCount").textContent = count ? `${count} Leads${count>200?" (die neuesten 200 angezeigt)":""}` : "";
+  $("allBody").innerHTML = (data||[]).map(l => `<tr class="click" data-open="${l.id}"><td><strong>${esc(l.name)}</strong><div class="small muted">${esc(l.branche)}</div></td><td>${statusTag(l.status)}</td><td>${stars(l)}</td><td>${scoreTag(l.social_score)}</td><td>${esc(l.contact_name||"–")}</td><td>${esc(l.stadt)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Noch keine Firmen.</td></tr>`;
+  $("allCount").textContent = count ? `${count} Firmen${count>200?" (die neuesten 200 angezeigt)":""}` : "";
 }
 $("fStatus").innerHTML += Object.entries(ST).map(([k,v])=>`<option value="${k}">${esc(v.l)}</option>`).join("");
 let qT; $("q").addEventListener("input", ()=>{ clearTimeout(qT); qT=setTimeout(renderAll,300); });
 $("fStatus").addEventListener("change", renderAll);
 
 async function renderLog(){
-  const { data } = await sb.from("lead_runs").select("*").order("created_at",{ascending:false}).limit(150);
-  $("logBody").innerHTML = (data||[]).map(r => `<tr><td class="small">${new Date(r.created_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td><strong>${esc(AGENT_NAMES[r.agent]||r.agent)}</strong></td><td><span class="dot ${r.ok?"ok":"err"}" style="display:inline-block;margin-right:6px"></span>${esc(r.message)}${r.web_searches?` <span class="small muted">· ${r.web_searches} Websuchen</span>`:""}</td><td class="small">${r.cost_usd>0?money(r.cost_usd):"–"}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Noch keine Läufe.</td></tr>`;
+  const { data } = await sb.from("lead_runs").select("created_at,agent,ok,message").order("created_at",{ascending:false}).limit(12);
+  $("logList").innerHTML = (data||[]).map(r => `<li><span class="dot ${r.ok?"ok":"err"}"></span><div><time>${new Date(r.created_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</time> · <strong>${esc(agName(r.agent))}</strong><div>${esc(r.message)}</div></div></li>`).join("") || `<li class="muted">Noch nichts passiert.</li>`;
 }
 
 async function renderSearch(){
   const { data } = await sb.from("lead_searches").select("*").order("last_run_at",{ascending:false,nullsFirst:false});
-  $("searchBody").innerHTML = (data||[]).map(s => `<tr><td><strong>${esc(s.branche)}</strong> in ${esc(s.stadt)}</td><td>${s.pages_done} / 3</td><td>${s.found_count}</td><td class="small">${s.exhausted?"fertig":s.last_run_at?"läuft":"wartet"} · ${ago(s.last_run_at)}</td><td>${s.exhausted?`<button data-reset="${s.id}">Nochmal</button>`:""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Der Scout legt die Suchen beim ersten Lauf an.</td></tr>`;
+  $("searchBody").innerHTML = (data||[]).map(s => `<tr><td><strong>${esc(s.branche)}</strong> in ${esc(s.stadt)}</td><td>${s.pages_done} / 3</td><td>${s.found_count}</td><td class="small">${s.exhausted?"fertig":s.last_run_at?"läuft":"wartet"} · ${ago(s.last_run_at)}</td><td>${s.exhausted?`<button class="sm" data-reset="${s.id}">Nochmal</button>`:""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Wird beim ersten Suchlauf angelegt.</td></tr>`;
 }
 
 // ---------- Aktionen ----------
 async function runAgent(key, leadId){
   S.busy[key] = true; renderAgents();
   const { error } = await sb.functions.invoke("lead-agents",{ body:{ agent:key, lead_id:leadId } });
-  if(error) toast("Start fehlgeschlagen: " + error.message); else toast(`${AGENT_NAMES[key]} arbeitet …`);
+  if(error) toast("Start fehlgeschlagen: " + error.message); else toast(`„${agName(key)}“ arbeitet …`);
   setTimeout(()=>{ S.busy[key]=false; refresh(false); }, key==="scout"?6000:45000);
 }
 
@@ -505,9 +600,19 @@ async function updateLead(id, patch){
   return true;
 }
 
+async function setPaused(paused){
+  const data = {...S.settings, paused};
+  const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
+  if(error) return toast(error.message);
+  S.settings = data; renderHeader(); renderSetup();
+  toast(paused ? "Pausiert" : "Läuft – die Helfer starten in den nächsten Minuten");
+}
+$("pauseBtn").addEventListener("click", () => setPaused(!S.settings.paused));
+
 document.addEventListener("click", async e => {
   const t = e.target.closest("button, tr[data-open]"); if(!t) return;
   const card = t.closest(".lead");
+  if(t.hasAttribute("data-resume")) return setPaused(false);
   if(t.dataset.run) return runAgent(t.dataset.run);
   if(t.dataset.copy) return copy(t.dataset.copy);
   if(t.dataset.copyf && card){
@@ -532,19 +637,11 @@ document.addEventListener("click", async e => {
 
 document.addEventListener("change", async e => {
   const t = e.target;
-  if(t.dataset.toggle){ await sb.from("lead_agents").update({enabled:t.checked}).eq("key",t.dataset.toggle); toast(t.checked?"Agent aktiviert":"Agent pausiert"); refresh(false); }
+  if(t.dataset.toggle){ await sb.from("lead_agents").update({enabled:t.checked}).eq("key",t.dataset.toggle); toast(t.checked?"Eingeschaltet":"Ausgeschaltet"); refresh(false); }
   if(t.dataset.f && t.closest(".lead")){ await updateLead(t.closest(".lead").dataset.id, {[t.dataset.f]: t.value}); toast("Text gespeichert"); }
 });
 
-$("pauseBtn").addEventListener("click", async () => {
-  const data = {...S.settings, paused: !S.settings.paused};
-  const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
-  if(error) return toast(error.message);
-  S.settings = data; renderHeader(); renderSetup();
-  toast(data.paused ? "System pausiert" : "Läuft – die Agenten starten in den nächsten Minuten");
-});
-
-// ---------- Lead-Details ----------
+// ---------- Firmen-Details ----------
 async function openLead(id){
   const [{ data:l }, { data:runs }] = await Promise.all([
     sb.from("lead_leads").select("*").eq("id",id).single(),
@@ -556,32 +653,32 @@ async function openLead(id){
   const plats = (l.social?.platforms||[]).map(p=>`<tr><td>${link(p.url, p.name)}</td><td>${p.follower??"?"}</td><td>${esc(p.letzter_beitrag??"?")}</td><td>${p.nutzt_video?"ja":"nein"}</td></tr>`).join("");
   $("dBody").innerHTML = `
     <div class="grid2">
-      <div><label for="dStatus">Status</label><select id="dStatus">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===l.status?"selected":""}>${esc(v.l)}</option>`).join("")}</select></div>
+      <div><label for="dStatus">Stand</label><select id="dStatus">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===l.status?"selected":""}>${esc(v.l)}</option>`).join("")}</select></div>
       <div><label>Google</label><p style="margin:10px 0 0">${stars(l)}</p></div>
     </div>
     <dl class="kv" style="margin-top:16px">
-      <dt>Social-Score</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd>
+      <dt>Social Media</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd>
       <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"–")} ${l.contact_role?`(${esc(l.contact_role)})`:""}</dd>
       <dt>E-Mail</dt><dd>${esc(l.contact_email||"–")}</dd>
       <dt>Telefon</dt><dd>${esc(l.contact_phone||l.telefon||"–")}</dd>
-      <dt>Quelle</dt><dd>${esc(l.contact_source||"–")}</dd>
+      <dt>Gefunden in</dt><dd>${esc(l.contact_source||"–")}</dd>
       <dt>Links</dt><dd>${l.website?link(l.website,"Webseite"):"–"}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}</dd>
       ${l.last_error?`<dt>Letzter Fehler</dt><dd style="color:var(--claret)">${esc(l.last_error)}</dd>`:""}
     </dl>
-    ${plats?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Profil</th><th>Follower</th><th>Letzter Beitrag</th><th>Video</th></tr></thead><tbody>${plats}</tbody></table></div>`:""}
+    ${plats?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Profil</th><th>Follower</th><th>Letzter Beitrag</th><th>Videos</th></tr></thead><tbody>${plats}</tbody></table></div>`:""}
     ${(l.hooks||[]).length?`<ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
-    ${l.message_dm?`<label>DM</label><div class="box" style="margin:0;white-space:pre-wrap;font-size:15px">${esc(l.message_dm)}</div>`:""}
+    ${l.message_dm?`<label>Instagram / WhatsApp</label><div class="box" style="margin:0;white-space:pre-wrap;font-size:15px">${esc(l.message_dm)}</div>`:""}
     ${l.message_email?`<label>E-Mail: ${esc(l.message_email_subject)}</label><div class="box" style="margin:0;white-space:pre-wrap;font-size:15px">${esc(l.message_email)}</div>`:""}
     <label for="dNotes">Notizen</label><textarea id="dNotes" rows="3">${esc(l.notes)}</textarea>
     <div class="row" style="margin-top:14px">
       <button class="pri" id="dSave">Speichern</button>
-      <button data-redo="social">Social neu prüfen</button>
+      <button data-redo="social">Social Media neu prüfen</button>
       <button data-redo="contact">Kontakt neu suchen</button>
       <button data-redo="texter">Nachricht neu schreiben</button>
       <button class="danger" id="dBlock">Firma sperren</button>
     </div>
     <label>Verlauf</label>
-    <div class="small">${(runs||[]).map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="dot ${r.ok?"ok":"err"}" style="display:inline-block;margin-right:6px"></span>${new Date(r.created_at).toLocaleString("de-DE")} · <strong>${esc(AGENT_NAMES[r.agent])}</strong> · ${esc(r.message)}</div>`).join("") || "<span class='muted'>–</span>"}</div>`;
+    <div class="small">${(runs||[]).map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="dot ${r.ok?"ok":"err"}" style="margin-right:6px"></span>${new Date(r.created_at).toLocaleString("de-DE")} · <strong>${esc(agName(r.agent))}</strong> · ${esc(r.message)}</div>`).join("") || "<span class='muted'>–</span>"}</div>`;
   $("dSave").onclick = async () => {
     const st = $("dStatus").value;
     const patch = { status:st, notes:$("dNotes").value };
@@ -608,37 +705,42 @@ $("dClose").addEventListener("click", ()=>$("dlg").close());
 function fillSettings(){
   const s = S.settings; if(!s) return; const p = s.profil||{};
   $("s_name").value=p.name||""; $("s_firma").value=p.firma||""; $("s_leistung").value=p.leistung||""; $("s_portfolio").value=p.portfolio||"";
-  $("s_ton").value=p.ton||""; $("s_cta").value=p.cta||""; $("s_anrede").value=s.anrede||"Sie";
+  $("s_ton").value=p.ton||""; $("s_cta").value=p.cta||""; $("s_anrede").value=s.anrede||"Du";
   $("s_branchen").value=(s.branchen||[]).join("\n"); $("s_staedte").value=(s.staedte||[]).join("\n");
   $("s_rmin").value=s.review_min; $("s_rmax").value=s.review_max; $("s_score").value=s.max_social_score; $("s_web").checked=!!s.require_website;
   $("s_daily").value=s.daily_new_leads; $("s_ai").value=s.daily_ai_runs; $("s_model").value=s.model;
-  $("keys").innerHTML = `<dt>Anthropic</dt><dd>${S.keys?.anthropic?"✓ eingetragen":"<span style='color:var(--claret)'>fehlt</span>"}</dd><dt>Google Places</dt><dd>${S.keys?.google?"✓ eingetragen":"<span style='color:var(--claret)'>fehlt</span>"}</dd>`;
+  const k = ok => ok ? "✓ eingetragen" : "<span style='color:var(--claret)'>fehlt noch</span>";
+  $("keys").innerHTML = `<dt>Claude</dt><dd>${k(S.keys?.anthropic)}</dd><dt>Google</dt><dd>${k(S.keys?.google)}</dd>`;
+  $("agentToggles").innerHTML = S.agents.map(a=>`<div><label class="switch"><input type="checkbox" data-toggle="${a.key}" ${a.enabled?"checked":""}> ${esc(agName(a.key))}</label></div>`).join("");
   sb.from("lead_runs").select("lead_id,cost_usd").gt("cost_usd",0).limit(1000).then(({data})=>{
     const ids = new Set((data||[]).map(r=>r.lead_id)); const sum=(data||[]).reduce((a,r)=>a+Number(r.cost_usd),0);
     $("avgCost").textContent = ids.size ? money(sum/ids.size) : "noch keine Daten";
   });
 }
-$("keyForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const body = { action:"set_keys", anthropic:$("k_anthropic").value, google:$("k_google").value };
-  if(!body.anthropic.trim() && !body.google.trim()) return toast("Bitte mindestens einen Schlüssel eingeben");
-  const { data, error } = await sb.functions.invoke("lead-agents", { body });
+
+async function saveKeys(anthropic, google, clear){
+  if(!anthropic.trim() && !google.trim()) return toast("Bitte mindestens einen Schlüssel einfügen");
+  const { data, error } = await sb.functions.invoke("lead-agents", { body:{ action:"set_keys", anthropic, google } });
   if(error || data?.error) return toast("Speichern fehlgeschlagen: " + (data?.error || error.message));
-  $("k_anthropic").value = ""; $("k_google").value = "";
-  S.keys = data; fillSettings(); renderSetup(); toast("Schlüssel gespeichert");
-});
+  clear();
+  S.keys = data; fillSettings(); renderSetup(); renderAgents();
+  toast(data.anthropic && data.google ? "Fertig! Das System legt in den nächsten Minuten los." : "Gespeichert – jetzt noch der zweite Schlüssel");
+}
+$("keyForm").addEventListener("submit", e => { e.preventDefault(); saveKeys($("k_anthropic").value, $("k_google").value, ()=>{ $("k_anthropic").value=""; $("k_google").value=""; }); });
+$("keyForm2").addEventListener("submit", e => { e.preventDefault(); saveKeys($("k2_anthropic").value, $("k2_google").value, ()=>{ $("k2_anthropic").value=""; $("k2_google").value=""; }); });
+
 const lines = v => v.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
 $("setForm").addEventListener("submit", async e => {
   e.preventDefault();
   const data = {...S.settings,
-    profil:{ name:$("s_name").value.trim(), firma:$("s_firma").value.trim(), leistung:$("s_leistung").value.trim(), portfolio:$("s_portfolio").value.trim(), ton:$("s_ton").value.trim(), cta:$("s_cta").value.trim() },
+    profil:{ ...(S.settings.profil||{}), name:$("s_name").value.trim(), firma:$("s_firma").value.trim(), leistung:$("s_leistung").value.trim(), portfolio:$("s_portfolio").value.trim(), ton:$("s_ton").value.trim(), cta:$("s_cta").value.trim() },
     anrede:$("s_anrede").value, branchen:lines($("s_branchen").value), staedte:lines($("s_staedte").value),
     review_min:+$("s_rmin").value||0, review_max:+$("s_rmax").value||1000, max_social_score:+$("s_score").value||45, require_website:$("s_web").checked,
     daily_new_leads:+$("s_daily").value||0, daily_ai_runs:+$("s_ai").value||0, model:$("s_model").value };
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast("Fehler: "+error.message);
-  S.settings = data; $("saved").textContent = "Gespeichert " + new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-  toast("Einstellungen gespeichert"); renderSetup();
+  S.settings = data; $("saved").textContent = "Gespeichert um " + new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  toast("Einstellungen gespeichert");
 });
 
 boot();
