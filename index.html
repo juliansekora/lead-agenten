@@ -76,6 +76,18 @@ main.wrap{padding-top:30px;padding-bottom:60px}
 .now>div:first-child{flex:1 1 320px}
 .now h1{font-size:clamp(26px,4vw,40px);text-wrap:balance}
 
+/* Heute dran */
+.due{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:26px}
+.due ul{list-style:none;margin:12px 0 0;padding:0}
+.due li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.due time{font-weight:700;font-size:15px}.due time.late{color:var(--claret)}
+.due h3+p{margin-top:2px}
+.due h2 .badge{background:var(--claret);color:#fff;border-radius:99px;font-size:14px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.due .soon{margin-top:12px;font-size:14px;color:var(--mute)}
+@media(max-width:700px){.due li{grid-template-columns:minmax(0,1fr)}.due li .row{margin-top:4px}}
+.grid3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr);gap:0 16px}
+@media(max-width:700px){.grid3{grid-template-columns:minmax(0,1fr)}}
+
 /* Ablauf */
 .pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 12px 20px}
 .st{position:relative;text-align:center;padding:0 8px}
@@ -206,6 +218,8 @@ dialog .body{padding:4px 20px 20px}
     <section id="t-ov">
 
       <div id="pausedNote" class="notice hidden">Das System ist pausiert. Es werden keine neuen Firmen gesucht. <button class="pri" data-resume>Jetzt starten</button></div>
+
+      <section class="due" id="due" aria-labelledby="dueT"><h2 id="dueT">Heute dran</h2><div id="dueList"></div></section>
 
       <div class="now">
         <div><h1 id="nowTitle">Einen Moment …</h1><p class="muted" id="nowSub"></p></div>
@@ -369,6 +383,15 @@ const ago = d => { if(!d) return "noch nie"; const s=(Date.now()-new Date(d))/10
 const money = n => `${Number(n||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} $`;
 const stars = l => l.reviews!=null ? `${l.rating?`★ ${String(l.rating).replace(".",",")} · `:""}${l.reviews} Bewertungen` : "prüft Claude";
 const scoreTag = s => s==null ? "–" : `<span class="score ${s>30?"hi":""}">${s<=15?"kaum aktiv":s<=30?"wenig aktiv":s<=50?"teils aktiv":"aktiv"} · ${s}/100</span>`;
+const ANT = { schon:"hat sich schon mit Social Media beschäftigt", kein_thema:"Social Media war bisher kein Thema" };
+const WUN = { termin:"Telefontermin gebucht", mail:"will dir selbst eine Mail schreiben", anruf:"möchte angerufen werden" };
+const tagOf = d => new Date(d).toLocaleDateString("sv-SE");   // JJJJ-MM-TT in Ortszeit
+const heute = () => tagOf(Date.now());
+const datum = d => new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});
+const wann = l => `${l.next_on===heute()?"Heute":datum(l.next_on)}${l.next_time?", "+l.next_time.slice(0,5):""}`;
+const antwortAm = l => [l.landing_antwort_at,l.landing_wunsch_at].filter(Boolean).sort((a,b)=>new Date(a)-new Date(b)).pop();
+const antwortText = l => [ANT[l.landing_antwort], WUN[l.landing_wunsch]].filter(Boolean).join(", ");
+const ungesehen = l => { const a = antwortAm(l); return !!a && (!l.landing_gesehen_at || new Date(a) > new Date(l.landing_gesehen_at)); };
 const statusTag = s => `<span class="status" style="color:${ST[s]?.c}">${esc(ST[s]?.l||s)}</span>`;
 
 async function copy(text){ try{ await navigator.clipboard.writeText(text); toast("Kopiert"); }catch{ toast("Kopieren nicht möglich – bitte markieren"); } }
@@ -485,7 +508,7 @@ function showTab(t){
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
 
 async function loadTab(){
-  if(S.tab==="ov") return renderLog();
+  if(S.tab==="ov") return Promise.all([renderDue(), renderLog()]);
   if(S.tab==="ready") return renderReady();
   if(S.tab==="all") return renderAll();
   if(S.tab==="black") return renderBlack();
@@ -541,6 +564,7 @@ function leadCard(l){
       <div class="row" style="margin-top:8px">
         <span class="small muted" style="margin-right:auto">Noch nicht gesendet</span>
         <button class="pri" data-mark="kontaktiert" title="Erst klicken, nachdem du die Nachricht selbst verschickt hast">Ich habe sie verschickt</button>
+        <button data-brief="1" title="Erst klicken, nachdem du den Brief abgeschickt hast">Brief verschickt</button>
         <button data-open="${l.id}">Details</button>
         <button class="danger" data-mark="verloren">Verwerfen</button>
       </div>
@@ -550,16 +574,45 @@ function leadCard(l){
 
 async function renderAll(){
   const q = $("q").value.trim(), f = $("fStatus").value;
-  let req = sb.from("lead_leads").select("id,name,status,rating,reviews,social_score,contact_name,stadt,branche,updated_at",{count:"exact"}).order("updated_at",{ascending:false}).limit(200);
-  if(f) req = req.eq("status", f);
+  let req = sb.from("lead_leads").select("id,name,status,rating,reviews,social_score,contact_name,stadt,branche,updated_at,brief_am,next_text,next_on,next_time,landing_antwort,landing_wunsch",{count:"exact"}).order("updated_at",{ascending:false}).limit(200);
+  if(f==="brief") req = req.not("brief_am","is",null); else if(f) req = req.eq("status", f);
   if(q){ const s = q.replace(/[%,()]/g," "); req = req.or(`name.ilike.%${s}%,stadt.ilike.%${s}%,branche.ilike.%${s}%`); }
   const { data, count } = await req;
-  $("allBody").innerHTML = (data||[]).map(l => `<tr class="click" data-open="${l.id}"><td><strong>${esc(l.name)}</strong><div class="small muted">${esc(l.branche)}</div></td><td>${statusTag(l.status)}</td><td>${stars(l)}</td><td>${scoreTag(l.social_score)}</td><td>${esc(l.contact_name||"–")}</td><td>${esc(l.stadt)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Noch keine Firmen.</td></tr>`;
+  $("allBody").innerHTML = (data||[]).map(l => `<tr class="click" data-open="${l.id}"><td><strong>${esc(l.name)}</strong><div class="small muted">${esc(l.branche)}</div></td><td>${statusTag(l.status)}${l.brief_am?`<div class="small muted">Brief ${datum(l.brief_am)}</div>`:""}${antwortText(l)?`<div class="small muted">${esc(antwortText(l))}</div>`:""}${l.next_on?`<div class="small"><strong>${wann(l)}:</strong> ${esc(l.next_text||"Melden")}</div>`:""}</td><td>${stars(l)}</td><td>${scoreTag(l.social_score)}</td><td>${esc(l.contact_name||"–")}</td><td>${esc(l.stadt)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Noch keine Firmen.</td></tr>`;
   $("allCount").textContent = count ? `${count} Firmen${count>200?" (die neuesten 200 angezeigt)":""}` : "";
 }
-$("fStatus").innerHTML += Object.entries(ST).map(([k,v])=>`<option value="${k}">${esc(v.l)}</option>`).join("");
+$("fStatus").innerHTML += `<option value="brief">Brief verschickt</option>` + Object.entries(ST).map(([k,v])=>`<option value="${k}">${esc(v.l)}</option>`).join("");
 let qT; $("q").addEventListener("input", ()=>{ clearTimeout(qT); qT=setTimeout(renderAll,300); });
 $("fStatus").addEventListener("change", renderAll);
+
+// Heute dran: fällige Schritte und neue Antworten von der Seite aus dem Brief
+async function renderDue(){
+  const { data, error } = await sb.from("lead_leads").select("id,name,stadt,telefon,contact_name,contact_phone,notes,next_text,next_on,next_time,landing_antwort,landing_antwort_at,landing_wunsch,landing_wunsch_at,landing_gesehen_at")
+    .not("status","in","(gesperrt,aussortiert,verloren)").or("next_on.not.is.null,landing_antwort_at.not.is.null,landing_wunsch_at.not.is.null");
+  if(error) return;
+  const h = heute(), key = l => (l.next_on||"9")+(l.next_time||"99");
+  const due = data.filter(l => (l.next_on && l.next_on<=h) || ungesehen(l)).sort((a,b)=>key(a).localeCompare(key(b)));
+  const soon = data.filter(l => l.next_on>h && !due.includes(l)).sort((a,b)=>key(a).localeCompare(key(b)));
+  S.due = Object.fromEntries(due.map(l=>[l.id,l]));
+  $("dueT").innerHTML = `Heute dran${due.length?` <span class="badge">${due.length}</span>`:""}`;
+  $("dueList").innerHTML = (due.length ? `<ul>${due.map(l=>{
+    const faellig = l.next_on && l.next_on<=h, tel = l.contact_phone||l.telefon;
+    return `<li><time class="${faellig && l.next_on<h?"late":""}">${l.next_on?wann(l):"Neue Antwort"}</time>
+      <div><h3>${esc(l.name)}</h3><p class="small">${l.next_on?esc(l.next_text||"Melden"):""}${antwortText(l)?`${l.next_on?"<br>":""}<span class="muted">Antwort auf den Brief: ${esc(antwortText(l))}</span>`:""}</p>
+      ${faellig && tel?`<p class="small muted">${esc([l.contact_name,tel].filter(Boolean).join(", "))}</p>`:""}</div>
+      <div class="row"><button class="sm" data-open="${l.id}">Öffnen</button><button class="sm pri" data-done="${l.id}">${faellig?"Erledigt":"Gesehen"}</button></div></li>`; }).join("")}</ul>`
+    : `<p class="muted">Heute ist nichts dran.</p>`)
+    + (soon.length ? `<p class="soon">Als Nächstes: ${soon.slice(0,3).map(l=>`${wann(l)} ${esc(l.name)}`).join(" · ")}${soon.length>3?` und ${soon.length-3} weitere`:""}</p>` : "");
+}
+async function erledigt(id){
+  const l = S.due?.[id]; if(!l) return;
+  const patch = { landing_gesehen_at:new Date().toISOString() };
+  if(l.next_on && l.next_on<=heute()){
+    Object.assign(patch, { next_on:null, next_time:null, next_text:null });
+    patch.notes = [l.notes, `${new Date().toLocaleDateString("de-DE")}: ${l.next_text||"Melden"}, erledigt`].filter(Boolean).join("\n");
+  }
+  if(await updateLead(id, patch)){ toast("Erledigt"); await renderDue(); if(patch.notes) openLead(id); }
+}
 
 async function renderLog(){
   const { data } = await sb.from("lead_runs").select("created_at,agent,ok,message").order("created_at",{ascending:false}).limit(120);
@@ -617,6 +670,12 @@ document.addEventListener("click", async e => {
     await updateLead(card.dataset.id, {status:"kontakt"});
     return runAgent("texter", card.dataset.id);
   }
+  if(t.dataset.brief && card){
+    const now = new Date().toISOString();
+    if(await updateLead(card.dataset.id, { brief_am:heute(), status:"kontaktiert", contacted_at:now })){ toast("Brief als verschickt eingetragen"); card.remove(); refresh(false); }
+    return;
+  }
+  if(t.dataset.done) return erledigt(t.dataset.done);
   if(t.dataset.open) return openLead(t.dataset.open);
   if(t.dataset.unbl){ const { error } = await sb.from("lead_blacklist").delete().eq("id",t.dataset.unbl); if(error) return toast(error.message); toast("Eintrag entfernt"); return renderBlack(); }
   if(t.dataset.reset){ await sb.from("lead_searches").update({exhausted:false,next_page_token:null,pages_done:0}).eq("id",t.dataset.reset); return renderSearch(); }
@@ -643,6 +702,13 @@ async function openLead(id){
       <div><label for="dStatus">Stand</label><select id="dStatus">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===l.status?"selected":""}>${esc(v.l)}</option>`).join("")}</select></div>
       <div><label>Google</label><p style="margin:10px 0 0">${stars(l)}</p></div>
     </div>
+    ${antwortText(l)?`<div class="box" style="padding:14px 16px"><strong>Antwort auf den Brief</strong><p>${esc(antwortText(l))}${l.landing_wunsch==="termin" && l.landing_termin?`: ${new Date(l.landing_termin).toLocaleString("de-DE",{weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})} Uhr`:""}</p><p class="small muted">${new Date(antwortAm(l)).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}</p></div>`:""}
+    <div class="grid3">
+      <div><label for="dNext">Nächster Schritt</label><input id="dNext" value="${esc(l.next_text)}" placeholder="z. B. anrufen"></div>
+      <div><label for="dOn">Wann?</label><input id="dOn" type="date" value="${esc(l.next_on)}"></div>
+      <div><label for="dTime">Uhrzeit (freiwillig)</label><input id="dTime" type="time" value="${esc(l.next_time?.slice(0,5))}"></div>
+    </div>
+    <div class="grid2"><div><label for="dBrief">Brief verschickt am</label><input id="dBrief" type="date" value="${esc(l.brief_am)}"></div></div>
     <dl class="kv" style="margin-top:16px">
       <dt>Social Media</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd>
       <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"–")} ${l.contact_role?`(${esc(l.contact_role)})`:""}</dd>
@@ -665,8 +731,11 @@ async function openLead(id){
     <div class="small">${(runs||[]).map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="dot ${r.ok?"ok":"err"}" style="margin-right:6px"></span>${new Date(r.created_at).toLocaleString("de-DE")} · <strong>${esc(agName(r.agent))}</strong> · ${esc(r.message)}</div>`).join("") || "<span class='muted'>–</span>"}</div>`;
   $("dSave").onclick = async () => {
     const st = $("dStatus").value;
-    const patch = { status:st, notes:$("dNotes").value };
-    if(st==="kontaktiert" && !l.contacted_at) patch.contacted_at = new Date().toISOString();
+    const on = $("dOn").value || null, next = $("dNext").value.trim() || null;
+    if(next && !on){ toast("Bitte noch ein Datum für den nächsten Schritt wählen"); $("dOn").focus(); return; }
+    const patch = { status:st, notes:$("dNotes").value, brief_am:$("dBrief").value||null, next_text:next, next_on:on, next_time:on && $("dTime").value || null };
+    if(patch.brief_am && st==="bereit") patch.status = "kontaktiert";
+    if(patch.status==="kontaktiert" && !l.contacted_at) patch.contacted_at = new Date().toISOString();
     if(await updateLead(id, patch)){ toast("Gespeichert"); $("dlg").close(); refresh(false); }
   };
   for(const b of $("dBody").querySelectorAll("[data-redo]")) b.onclick = async () => {
@@ -680,7 +749,7 @@ async function openLead(id){
     if(error) return toast(error.message);
     toast("Firma gesperrt"); $("dlg").close(); refresh(false);
   };
-  $("dlg").showModal();
+  if(!$("dlg").open) $("dlg").showModal();
 }
 $("dClose").addEventListener("click", ()=>$("dlg").close());
 
