@@ -251,7 +251,7 @@ dialog .body{padding:4px 20px 20px}
     </section>
 
     <section id="t-ready" class="hidden">
-      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Nachrichten zum Kopieren. Du kannst den Text vorher ändern. Nach dem Senden auf „Angeschrieben“ klicken.</p></div>
+      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Nachrichten zum Kopieren. Du kannst den Text vorher ändern. Hier wird nichts automatisch verschickt. Erst nachdem du selbst gesendet hast, auf „Ich habe sie verschickt“ klicken.</p></div>
       <div id="readyList"></div>
     </section>
 
@@ -528,7 +528,8 @@ function leadCard(l){
       <input data-f="message_email_subject" value="${esc(l.message_email_subject)}" aria-label="Betreff">
       <textarea rows="7" data-f="message_email">${esc(l.message_email)}</textarea>
       <div class="row" style="margin-top:8px">
-        <button class="pri" data-mark="kontaktiert">✓ Angeschrieben</button>
+        <span class="small muted" style="margin-right:auto">Noch nicht gesendet</span>
+        <button class="pri" data-mark="kontaktiert" title="Erst klicken, nachdem du die Nachricht selbst verschickt hast">Ich habe sie verschickt</button>
         <button data-open="${l.id}">Details</button>
         <button class="danger" data-mark="verloren">Verwerfen</button>
       </div>
