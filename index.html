@@ -194,12 +194,12 @@ dialog .body{padding:4px 20px 20px}
       <div class="tiles">
         <div class="tile"><b id="tNew">0</b><span>Firmen heute gefunden</span></div>
         <div class="tile"><b id="tReady">0</b><span>Nachrichten warten auf dich</span></div>
-        <div class="tile"><b id="tNext">–</b><span>nächster Claude-Durchlauf</span></div>
+        <div class="tile"><b>Nur auf Zuruf</b><span>kein Zeitplan</span></div>
       </div>
 
       <div class="box">
         <h2>So arbeitet das System</h2>
-        <p>Läuft in der Cloud, auch wenn dein Computer aus ist. Schritt 1 sucht laufend neue Firmen. Schritte 2–4 erledigt Claude über dein Abo zweimal täglich (8 und 14 Uhr) für je 10 Firmen – ohne Zusatzkosten. Verschickt wird nie etwas: Die fertigen Nachrichten landen unter <strong>Nachrichten</strong>, du entscheidest.</p>
+        <p>Läuft in der Cloud, auch wenn dein Computer aus ist. Nichts läuft automatisch: Gesucht und geprüft wird nur, wenn du es sagst – über dein Abo, ohne Zusatzkosten. Verschickt wird nie etwas: Die fertigen Nachrichten landen unter <strong>Nachrichten</strong>, du entscheidest.</p>
         <div id="agents" class="agents"></div>
       </div>
 
@@ -414,8 +414,6 @@ function renderHeader(){
   const ready = S.statusCounts.bereit || 0;
   $("tNew").textContent = S.counts.new_leads ?? 0;
   $("tReady").textContent = ready;
-  const h = new Date().getHours(), next = h < 8 ? "heute 8 Uhr" : h < 14 ? "heute 14 Uhr" : "morgen 8 Uhr";
-  $("tNext").textContent = next;
   $("readyBadge").textContent = ready; $("readyBadge").classList.toggle("hidden", !ready);
 }
 
@@ -728,7 +726,7 @@ function renderFind(){
     }).join("")}
     </tbody></table></div>
     <p class="row" style="margin-top:14px"><button type="button" class="pri" id="addBtn" ${n?"":"disabled"}>${n} ${n===1?"Firma":"Firmen"} übernehmen</button>
-    <span class="small muted">Claude prüft sie beim nächsten Durchlauf (8 oder 14 Uhr) und schreibt die Nachrichten. Verschickt wird nichts.</span></p>`;
+    <span class="small muted">Claude prüft sie, wenn du den nächsten Durchlauf startest, und schreibt die Nachrichten. Verschickt wird nichts.</span></p>`;
 }
 $("findForm").addEventListener("submit", async e => {
   e.preventDefault();
