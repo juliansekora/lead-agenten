@@ -520,9 +520,7 @@ function leadCard(l){
       ${(l.hooks||[]).length?`<div class="small" style="margin-top:10px;font-weight:600">Aufhänger fürs Gespräch</div><ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
     </div>
     <div class="msgbox">
-      <div class="row"><strong>Instagram / WhatsApp</strong><button class="sm" data-copyf="dm">Kopieren</button></div>
-      <textarea rows="5" data-f="message_dm">${esc(l.message_dm)}</textarea>
-      <div class="row" style="margin-top:8px"><strong>E-Mail</strong><button class="sm" data-copyf="mail">Kopieren</button></div>
+      <div class="row"><strong>E-Mail</strong><button class="sm" data-copyf="mail">Kopieren</button></div>
       <input data-f="message_email_subject" value="${esc(l.message_email_subject)}" aria-label="Betreff">
       <textarea rows="7" data-f="message_email">${esc(l.message_email)}</textarea>
       <div class="row" style="margin-top:8px">
@@ -589,7 +587,7 @@ document.addEventListener("click", async e => {
   if(t.dataset.copy) return copy(t.dataset.copy);
   if(t.dataset.copyf && card){
     const g = f => card.querySelector(`[data-f="${f}"]`).value;
-    return copy(t.dataset.copyf==="dm" ? g("message_dm") : `Betreff: ${g("message_email_subject")}\n\n${g("message_email")}`);
+    return copy(`Betreff: ${g("message_email_subject")}\n\n${g("message_email")}`);
   }
   if(t.dataset.mark && card){
     const patch = { status:t.dataset.mark };
@@ -639,7 +637,6 @@ async function openLead(id){
     </dl>
     ${plats?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Profil</th><th>Follower</th><th>Letzter Beitrag</th><th>Videos</th></tr></thead><tbody>${plats}</tbody></table></div>`:""}
     ${(l.hooks||[]).length?`<ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
-    ${l.message_dm?`<label>Instagram / WhatsApp</label><div class="box" style="margin:0;white-space:pre-wrap;font-size:15px">${esc(l.message_dm)}</div>`:""}
     ${l.message_email?`<label>E-Mail: ${esc(l.message_email_subject)}</label><div class="box" style="margin:0;white-space:pre-wrap;font-size:15px">${esc(l.message_email)}</div>`:""}
     <label for="dNotes">Notizen</label><textarea id="dNotes" rows="3">${esc(l.notes)}</textarea>
     <div class="row" style="margin-top:14px">
