@@ -181,24 +181,12 @@ dialog .body{padding:4px 20px 20px}
     <!-- ===== Übersicht ===== -->
     <section id="t-ov">
       <div id="setup" class="setup hidden">
-        <h2>Fast geschafft – es fehlen noch deine 2 Schlüssel</h2>
-        <p>Ein Schlüssel ist wie ein Passwort für einen Dienst. Mit dem einen darf das System bei <strong>Google Maps</strong> nach Firmen suchen, mit dem anderen schreibt <strong>Claude</strong> die Nachrichten. Danach läuft alles von allein.</p>
+        <h2>Fast geschafft – es fehlt nur noch dein Google-Schlüssel</h2>
+        <p>Mit dem Schlüssel darf das System bei <strong>Google Maps</strong> nach Firmen suchen. Alles andere (Social Media prüfen, Ansprechpartner finden, Nachricht schreiben) erledigt Claude über dein Abo – ohne Zusatzkosten.</p>
         <form id="keyForm">
-          <div class="steps">
-            <div class="step" id="stepA">
-              <h3><span id="stepAIcon">1</span> Claude-Schlüssel (für die Texte)</h3>
-              <div id="stepABody">
-                <ol>
-                  <li><a class="btn" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Seite öffnen ↗</a></li>
-                  <li>Auf <strong>„Create Key“</strong> klicken, einen Namen eingeben (z. B. „Lead-Agenten“) und den Schlüssel kopieren.</li>
-                  <li>Hier einfügen:</li>
-                </ol>
-                <input id="k_anthropic" type="password" autocomplete="off" placeholder="beginnt mit sk-ant-…" aria-label="Claude-Schlüssel">
-              </div>
-              <div class="doneMsg hidden" id="stepADone">✓ Eingetragen</div>
-            </div>
+          <div class="steps" style="grid-template-columns:minmax(0,1fr)">
             <div class="step" id="stepB">
-              <h3><span id="stepBIcon">2</span> Google-Schlüssel (für die Firmensuche)</h3>
+              <h3>Google-Schlüssel (für die Firmensuche)</h3>
               <div id="stepBBody">
                 <ol>
                   <li><a class="btn" href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener">Places API öffnen ↗</a> und auf <strong>„Aktivieren“</strong> klicken.</li>
@@ -206,12 +194,12 @@ dialog .body{padding:4px 20px 20px}
                   <li>Hier einfügen:</li>
                 </ol>
                 <input id="k_google" type="password" autocomplete="off" placeholder="beginnt mit AIza…" aria-label="Google-Schlüssel">
-                <p class="small muted">Google verlangt einmalig ein Zahlungskonto. Die ersten paar tausend Suchen im Monat sind kostenlos.</p>
+                <p class="small muted">Google verlangt einmalig ein hinterlegtes Zahlungskonto. Das System bleibt mit wenigen Dutzend Suchen am Tag weit unter dem kostenlosen Monatskontingent.</p>
               </div>
               <div class="doneMsg hidden" id="stepBDone">✓ Eingetragen</div>
             </div>
           </div>
-          <p class="row" style="margin-top:16px"><button class="pri" type="submit">Schlüssel speichern</button><span class="small muted">Die Schlüssel werden sicher auf dem Server gespeichert und danach nie wieder angezeigt.</span></p>
+          <p class="row" style="margin-top:16px"><button class="pri" type="submit">Schlüssel speichern</button><span class="small muted">Wird sicher auf dem Server gespeichert und danach nie wieder angezeigt.</span></p>
         </form>
       </div>
 
@@ -220,12 +208,12 @@ dialog .body{padding:4px 20px 20px}
       <div class="tiles">
         <div class="tile"><b id="tNew">0</b><span>Firmen heute gefunden</span></div>
         <div class="tile"><b id="tReady">0</b><span>Nachrichten warten auf dich</span></div>
-        <div class="tile"><b id="tCost">0,00 $</b><span>KI-Kosten heute</span></div>
+        <div class="tile"><b id="tNext">–</b><span>nächster Claude-Durchlauf</span></div>
       </div>
 
       <div class="box">
         <h2>So arbeitet das System</h2>
-        <p>Vier Helfer arbeiten nacheinander, alle paar Minuten – auch wenn dein Computer aus ist. Verschickt wird nie etwas: Die fertigen Nachrichten landen unter <strong>Nachrichten</strong>, du entscheidest.</p>
+        <p>Läuft in der Cloud, auch wenn dein Computer aus ist. Schritt 1 sucht laufend neue Firmen. Schritte 2–4 erledigt Claude über dein Abo zweimal täglich (8 und 14 Uhr) für je 10 Firmen – ohne Zusatzkosten. Verschickt wird nie etwas: Die fertigen Nachrichten landen unter <strong>Nachrichten</strong>, du entscheidest.</p>
         <div id="agents" class="agents"></div>
       </div>
 
@@ -309,13 +297,6 @@ dialog .body{padding:4px 20px 20px}
             <div><label for="s_score">Wie aktiv darf die Firma auf Social Media höchstens sein? (0 = gar nicht, 100 = Profi)</label><input id="s_score" type="number" min="0" max="100"></div>
             <div><label class="switch" style="margin-top:40px"><input id="s_web" type="checkbox"> Nur Firmen mit eigener Webseite</label></div>
             <div><label for="s_daily">Höchstens so viele neue Firmen pro Tag</label><input id="s_daily" type="number" min="0"></div>
-            <div><label for="s_ai">Höchstens so viele KI-Aufrufe pro Tag</label><input id="s_ai" type="number" min="0"></div>
-            <div><label for="s_model">KI-Modell</label><select id="s_model">
-              <option value="claude-opus-5-5">Opus 5.5 – beste Texte (ca. 0,15–0,25 $ pro Firma)</option>
-              <option value="claude-sonnet-5-5">Sonnet 5.5 – gut und günstiger (ca. 0,08–0,12 $)</option>
-              <option value="claude-haiku-5-5">Haiku 5.5 – sehr günstig (ca. 0,03–0,05 $)</option>
-            </select></div>
-            <div><label>Bisher im Schnitt pro Firma</label><p id="avgCost" style="margin:8px 0 0;font-weight:800;font-size:22px">–</p></div>
           </div>
           <h3 style="margin-top:22px">Helfer einzeln an/aus</h3>
           <div id="agentToggles"></div>
@@ -328,13 +309,12 @@ dialog .body{padding:4px 20px 20px}
       </form>
 
       <div class="box">
-        <h2>Schlüssel</h2>
+        <h2>Google-Schlüssel</h2>
         <dl id="keys" class="kv"></dl>
-        <p class="small muted">Zum Ändern: Neuen Schlüssel hier einfügen und speichern. Leere Felder bleiben, wie sie sind.</p>
-        <form id="keyForm2" class="grid2">
-          <div><label for="k2_anthropic">Claude-Schlüssel</label><input id="k2_anthropic" type="password" autocomplete="off"></div>
-          <div><label for="k2_google">Google-Schlüssel</label><input id="k2_google" type="password" autocomplete="off"></div>
-          <p class="row" style="margin-top:14px"><button type="submit">Schlüssel speichern</button></p>
+        <p class="small muted">Zum Ändern: neuen Schlüssel einfügen und speichern.</p>
+        <form id="keyForm2" class="row" style="align-items:end">
+          <div style="flex:1 1 18em"><label for="k2_google">Google-Schlüssel</label><input id="k2_google" type="password" autocomplete="off"></div>
+          <button type="submit">Speichern</button>
         </form>
       </div>
     </section>
@@ -419,7 +399,7 @@ async function refresh(full){
   if(st.error){ toast("Fehler beim Laden: " + st.error.message); return; }
   S.settings = st.data.data; S.agents = ag.data||[]; S.counts = cnt.data||{};
   S.statusCounts = {}; for(const r of sc.data||[]) S.statusCounts[r.status]=(S.statusCounts[r.status]||0)+1;
-  if(full || !S.keys?.anthropic || !S.keys?.google){ const r = await sb.functions.invoke("lead-agents",{body:{action:"status"}}); S.keys = r.data || {anthropic:false,google:false}; }
+  if(full || !S.keys?.google){ const r = await sb.functions.invoke("lead-agents",{body:{action:"status"}}); S.keys = r.data || {anthropic:false,google:false}; }
   if(full) fillSettings();
   renderHeader(); renderSetup(); renderAgents(); renderFunnel();
   if(S.tab!=="settings") await loadTab();
@@ -434,35 +414,31 @@ function renderHeader(){
   const ready = S.statusCounts.bereit || 0;
   $("tNew").textContent = S.counts.new_leads ?? 0;
   $("tReady").textContent = ready;
-  $("tCost").textContent = money(S.counts.cost_usd);
+  const h = new Date().getHours(), next = h < 8 ? "heute 8 Uhr" : h < 14 ? "heute 14 Uhr" : "morgen 8 Uhr";
+  $("tNext").textContent = next;
   $("readyBadge").textContent = ready; $("readyBadge").classList.toggle("hidden", !ready);
 }
 
 function renderSetup(){
-  const a = !!S.keys?.anthropic, g = !!S.keys?.google;
-  $("setup").classList.toggle("hidden", a && g);
-  for(const [id, done] of [["A",a],["B",g]]){
-    $("step"+id).classList.toggle("done", done);
-    $("step"+id+"Body").classList.toggle("hidden", done);
-    $("step"+id+"Done").classList.toggle("hidden", !done);
-    $("step"+id+"Icon").textContent = done ? "✓" : (id==="A"?"1":"2");
-  }
-  $("pausedNote").classList.toggle("hidden", !(S.settings.paused && a && g));
+  const g = !!S.keys?.google;
+  $("setup").classList.toggle("hidden", g);
+  $("pausedNote").classList.toggle("hidden", !(S.settings.paused && g));
 }
 
 function renderAgents(){
-  const keysMissing = !S.keys?.anthropic || !S.keys?.google;
+  const keysMissing = !S.keys?.google;
+  const ABO = {social:1,contact:1,texter:1};
   $("agents").innerHTML = S.agents.map((a,i) => {
     const fresh = a.last_run_at && (Date.now()-new Date(a.last_run_at)) < 20*60000;
     const dot = S.busy[a.key] ? "busy" : a.last_ok===false ? "err" : fresh ? "ok" : "";
     const q = a.key==="scout" ? null : (S.statusCounts[QUEUE[a.key]]||0);
-    let msg = S.busy[a.key] ? "Arbeitet gerade …" : !a.enabled ? "Ausgeschaltet" : keysMissing && a.last_ok===false ? "Wartet auf die Schlüssel" : a.last_message || "Noch nicht gelaufen";
+    let msg = S.busy[a.key] ? "Arbeitet gerade …" : a.key==="scout" && keysMissing ? "Wartet auf den Google-Schlüssel" : a.last_message || (ABO[a.key] ? "Wartet auf den ersten Claude-Durchlauf" : "Noch nicht gelaufen");
     return `<div class="agent">
       <span class="num">Schritt ${i+1}</span>
       <h3>${esc(agName(a.key))}</h3>
       <div class="what">${esc(AG[a.key]?.d || a.beschreibung)}</div>
       <div class="state"><span class="dot ${dot}"></span><div>${esc(msg)}</div></div>
-      <div class="foot"><span>${q==null ? "" : `${q} warten · `}${ago(a.last_run_at)}</span><button class="sm" data-run="${a.key}" ${keysMissing?"disabled":""}>Jetzt</button></div>
+      <div class="foot"><span>${q==null ? "" : `${q} warten · `}${ago(a.last_run_at)}</span>${ABO[a.key] ? `<span>über dein Abo</span>` : `<button class="sm" data-run="${a.key}" ${keysMissing?"disabled":""}>Jetzt suchen</button>`}</div>
     </div>`;
   }).join("");
 }
@@ -470,7 +446,7 @@ function renderAgents(){
 function renderFunnel(){
   const total = Object.values(S.statusCounts).reduce((a,b)=>a+b,0);
   $("funnelTitle").textContent = total ? `Fortschritt – ${total} Firmen` : "Fortschritt";
-  if(!total){ $("funnel").innerHTML = `<p class="muted">Noch keine Firmen. Sobald die Schlüssel drin sind, geht es los.</p>`; return; }
+  if(!total){ $("funnel").innerHTML = `<p class="muted">Noch keine Firmen. Sobald der Google-Schlüssel drin ist und das System läuft, geht es los.</p>`; return; }
   const reached = st => FLOW.slice(FLOW.indexOf(st)).reduce((a,k)=>a+(S.statusCounts[k]||0),0);
   const rows = [
     ["Gefunden", total, ""],
@@ -555,7 +531,6 @@ function leadCard(l){
       <textarea rows="7" data-f="message_email">${esc(l.message_email)}</textarea>
       <div class="row" style="margin-top:8px">
         <button class="pri" data-mark="kontaktiert">✓ Angeschrieben</button>
-        <button data-rerun="texter">Neu schreiben</button>
         <button data-open="${l.id}">Details</button>
         <button class="danger" data-mark="verloren">Verwerfen</button>
       </div>
@@ -672,9 +647,7 @@ async function openLead(id){
     <label for="dNotes">Notizen</label><textarea id="dNotes" rows="3">${esc(l.notes)}</textarea>
     <div class="row" style="margin-top:14px">
       <button class="pri" id="dSave">Speichern</button>
-      <button data-redo="social">Social Media neu prüfen</button>
-      <button data-redo="contact">Kontakt neu suchen</button>
-      <button data-redo="texter">Nachricht neu schreiben</button>
+      <button data-redo="neu">Beim nächsten Durchlauf neu prüfen</button>
       <button class="danger" id="dBlock">Firma sperren</button>
     </div>
     <label>Verlauf</label>
@@ -686,8 +659,7 @@ async function openLead(id){
     if(await updateLead(id, patch)){ toast("Gespeichert"); $("dlg").close(); refresh(false); }
   };
   for(const b of $("dBody").querySelectorAll("[data-redo]")) b.onclick = async () => {
-    await updateLead(id, { attempts:0 });
-    $("dlg").close(); runAgent(b.dataset.redo, id);
+    if(await updateLead(id, { status:"neu", attempts:0, locked_until:null })){ toast("Wird beim nächsten Durchlauf neu geprüft"); $("dlg").close(); refresh(false); }
   };
   $("dBlock").onclick = async () => {
     const rows = [{ typ:"firma", wert:l.name, grund:"Manuell gesperrt" }];
@@ -708,26 +680,22 @@ function fillSettings(){
   $("s_ton").value=p.ton||""; $("s_cta").value=p.cta||""; $("s_anrede").value=s.anrede||"Du";
   $("s_branchen").value=(s.branchen||[]).join("\n"); $("s_staedte").value=(s.staedte||[]).join("\n");
   $("s_rmin").value=s.review_min; $("s_rmax").value=s.review_max; $("s_score").value=s.max_social_score; $("s_web").checked=!!s.require_website;
-  $("s_daily").value=s.daily_new_leads; $("s_ai").value=s.daily_ai_runs; $("s_model").value=s.model;
+  $("s_daily").value=s.daily_new_leads;
   const k = ok => ok ? "✓ eingetragen" : "<span style='color:var(--claret)'>fehlt noch</span>";
-  $("keys").innerHTML = `<dt>Claude</dt><dd>${k(S.keys?.anthropic)}</dd><dt>Google</dt><dd>${k(S.keys?.google)}</dd>`;
+  $("keys").innerHTML = `<dt>Status</dt><dd>${k(S.keys?.google)}</dd>`;
   $("agentToggles").innerHTML = S.agents.map(a=>`<div><label class="switch"><input type="checkbox" data-toggle="${a.key}" ${a.enabled?"checked":""}> ${esc(agName(a.key))}</label></div>`).join("");
-  sb.from("lead_runs").select("lead_id,cost_usd").gt("cost_usd",0).limit(1000).then(({data})=>{
-    const ids = new Set((data||[]).map(r=>r.lead_id)); const sum=(data||[]).reduce((a,r)=>a+Number(r.cost_usd),0);
-    $("avgCost").textContent = ids.size ? money(sum/ids.size) : "noch keine Daten";
-  });
 }
 
 async function saveKeys(anthropic, google, clear){
-  if(!anthropic.trim() && !google.trim()) return toast("Bitte mindestens einen Schlüssel einfügen");
+  if(!google.trim()) return toast("Bitte den Schlüssel einfügen");
   const { data, error } = await sb.functions.invoke("lead-agents", { body:{ action:"set_keys", anthropic, google } });
   if(error || data?.error) return toast("Speichern fehlgeschlagen: " + (data?.error || error.message));
   clear();
   S.keys = data; fillSettings(); renderSetup(); renderAgents();
-  toast(data.anthropic && data.google ? "Fertig! Das System legt in den nächsten Minuten los." : "Gespeichert – jetzt noch der zweite Schlüssel");
+  toast(data.google ? "Fertig! Die Firmensuche startet in den nächsten Minuten." : "Gespeichert");
 }
-$("keyForm").addEventListener("submit", e => { e.preventDefault(); saveKeys($("k_anthropic").value, $("k_google").value, ()=>{ $("k_anthropic").value=""; $("k_google").value=""; }); });
-$("keyForm2").addEventListener("submit", e => { e.preventDefault(); saveKeys($("k2_anthropic").value, $("k2_google").value, ()=>{ $("k2_anthropic").value=""; $("k2_google").value=""; }); });
+$("keyForm").addEventListener("submit", e => { e.preventDefault(); saveKeys("", $("k_google").value, ()=>{ $("k_google").value=""; }); });
+$("keyForm2").addEventListener("submit", e => { e.preventDefault(); saveKeys("", $("k2_google").value, ()=>{ $("k2_google").value=""; }); });
 
 const lines = v => v.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
 $("setForm").addEventListener("submit", async e => {
@@ -736,7 +704,7 @@ $("setForm").addEventListener("submit", async e => {
     profil:{ ...(S.settings.profil||{}), name:$("s_name").value.trim(), firma:$("s_firma").value.trim(), leistung:$("s_leistung").value.trim(), portfolio:$("s_portfolio").value.trim(), ton:$("s_ton").value.trim(), cta:$("s_cta").value.trim() },
     anrede:$("s_anrede").value, branchen:lines($("s_branchen").value), staedte:lines($("s_staedte").value),
     review_min:+$("s_rmin").value||0, review_max:+$("s_rmax").value||1000, max_social_score:+$("s_score").value||45, require_website:$("s_web").checked,
-    daily_new_leads:+$("s_daily").value||0, daily_ai_runs:+$("s_ai").value||0, model:$("s_model").value };
+    daily_new_leads:+$("s_daily").value||0 };
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast("Fehler: "+error.message);
   S.settings = data; $("saved").textContent = "Gespeichert um " + new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
