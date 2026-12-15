@@ -577,7 +577,7 @@ async function setPaused(paused){
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast(error.message);
   S.settings = data; renderHeader(); renderSetup();
-  toast(paused ? "Pausiert" : "Läuft – die Firmensuche startet in den nächsten 15 Minuten");
+  toast(paused ? "Pausiert" : "Eingeschaltet – gesucht wird nur, wenn du es sagst");
 }
 $("pauseBtn").addEventListener("click", () => setPaused(!S.settings.paused));
 
