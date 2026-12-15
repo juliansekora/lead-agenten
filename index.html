@@ -188,28 +188,6 @@ dialog .body{padding:4px 20px 20px}
 
     <!-- ===== Übersicht ===== -->
     <section id="t-ov">
-      <div id="setup" class="setup hidden">
-        <h2>Fast geschafft – es fehlt nur noch dein Google-Schlüssel</h2>
-        <p>Mit dem Schlüssel darf das System bei <strong>Google Maps</strong> nach Firmen suchen. Alles andere (Social Media prüfen, Ansprechpartner finden, Nachricht schreiben) erledigt Claude über dein Abo – ohne Zusatzkosten.</p>
-        <form id="keyForm">
-          <div class="steps" style="grid-template-columns:minmax(0,1fr)">
-            <div class="step" id="stepB">
-              <h3>Google-Schlüssel (für die Firmensuche)</h3>
-              <div id="stepBBody">
-                <ol>
-                  <li><a class="btn" href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener">Places API öffnen ↗</a> und auf <strong>„Aktivieren“</strong> klicken.</li>
-                  <li><a class="btn" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Anmeldedaten öffnen ↗</a> → <strong>„Anmeldedaten erstellen“</strong> → <strong>„API-Schlüssel“</strong> → kopieren.</li>
-                  <li>Hier einfügen:</li>
-                </ol>
-                <input id="k_google" type="password" autocomplete="off" placeholder="beginnt mit AIza…" aria-label="Google-Schlüssel">
-                <p class="small muted">Google verlangt einmalig ein hinterlegtes Zahlungskonto. Das System bleibt mit wenigen Dutzend Suchen am Tag weit unter dem kostenlosen Monatskontingent.</p>
-              </div>
-              <div class="doneMsg hidden" id="stepBDone">✓ Eingetragen</div>
-            </div>
-          </div>
-          <p class="row" style="margin-top:16px"><button class="pri" type="submit">Schlüssel speichern</button><span class="small muted">Wird sicher auf dem Server gespeichert und danach nie wieder angezeigt.</span></p>
-        </form>
-      </div>
 
       <div id="pausedNote" class="notice hidden">Das System ist pausiert – es werden keine neuen Firmen gesucht. <button class="pri" data-resume>Jetzt starten</button></div>
 
@@ -250,12 +228,8 @@ dialog .body{padding:4px 20px 20px}
             <div><label for="f_wo">Wo?</label><input id="f_wo" placeholder="z. B. Flensburg"></div>
             <div><label for="f_anz">Wie viele Treffer?</label><select id="f_anz"><option>10</option><option selected>20</option><option>40</option><option>60</option></select></div>
           </div>
-          <div class="grid4">
-            <div><label for="f_rmin">Google-Bewertungen mindestens</label><input id="f_rmin" type="number" min="0"></div>
-            <div><label for="f_rmax">höchstens</label><input id="f_rmax" type="number" min="1"></div>
-            <div><label class="switch" style="margin-top:40px"><input id="f_web" type="checkbox"> Nur mit Webseite</label></div>
-          </div>
-          <p class="row" style="margin-top:16px"><button class="pri" type="submit" id="findBtn">Suchen</button><span class="small muted">Kostet nichts extra – läuft über dein Google-Gratiskontingent.</span></p>
+          <label class="switch" style="margin-top:14px"><input id="f_web" type="checkbox"> Nur Firmen mit Webseite</label>
+          <p class="row" style="margin-top:16px"><button class="pri" type="submit" id="findBtn">Suchen</button><span class="small muted">Kostenlos. Die Google-Bewertungen prüft danach Claude.</span></p>
         </form>
         <div id="findOut"></div>
       </div>
@@ -336,22 +310,13 @@ dialog .body{padding:4px 20px 20px}
           <h3 style="margin-top:22px">Helfer einzeln an/aus</h3>
           <div id="agentToggles"></div>
           <h3 style="margin-top:22px">Suchfortschritt</h3>
-          <p class="small muted">Jede Kombination aus Branche und Stadt wird bei Google Seite für Seite durchsucht (höchstens 3 Seiten).</p>
+          <p class="small muted">Jede Kombination aus Branche und Stadt wird nacheinander durchsucht (bis zu 4 Seiten à 50 Firmen).</p>
           <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Suche</th><th>Seiten</th><th>Neue Firmen</th><th>Stand</th><th></th></tr></thead><tbody id="searchBody"></tbody></table></div>
         </details>
 
         <p class="row" style="margin-top:18px"><button class="pri" type="submit">Einstellungen speichern</button><span id="saved" class="small muted"></span></p>
       </form>
 
-      <div class="box">
-        <h2>Google-Schlüssel</h2>
-        <dl id="keys" class="kv"></dl>
-        <p class="small muted">Zum Ändern: neuen Schlüssel einfügen und speichern.</p>
-        <form id="keyForm2" class="row" style="align-items:end">
-          <div style="flex:1 1 18em"><label for="k2_google">Google-Schlüssel</label><input id="k2_google" type="password" autocomplete="off"></div>
-          <button type="submit">Speichern</button>
-        </form>
-      </div>
     </section>
   </main>
 </div>
@@ -374,7 +339,7 @@ const ST = {
 const FLOW = ["neu","qualifiziert","kontakt","bereit","kontaktiert","antwort","gewonnen"];
 const QUEUE = {social:"neu",contact:"qualifiziert",texter:"kontakt"};
 const AG = {
-  scout:{n:"Firmen finden", d:"Sucht bei Google Maps nach Firmen in deinen Städten mit genug Bewertungen."},
+  scout:{n:"Firmen finden", d:"Sucht kostenlos auf der Karte (OpenStreetMap) nach Firmen in deinen Städten und Branchen."},
   social:{n:"Social Media prüfen", d:"Schaut, ob die Firma Instagram, TikTok & Co. kaum nutzt. Nur dann geht's weiter."},
   contact:{n:"Ansprechpartner finden", d:"Sucht auf der Webseite (Impressum) nach Inhaber, E-Mail und Telefon."},
   texter:{n:"Nachricht schreiben", d:"Schreibt eine kurze, persönliche Nachricht für dich – verschickt aber nichts."},
@@ -389,7 +354,7 @@ const link = (u, label) => { const h = safeUrl(u); return h ? `<a href="${esc(h)
 const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),2400); };
 const ago = d => { if(!d) return "noch nie"; const s=(Date.now()-new Date(d))/1000; if(s<60) return "gerade eben"; if(s<3600) return `vor ${Math.round(s/60)} Min.`; if(s<86400) return `vor ${Math.round(s/3600)} Std.`; return new Date(d).toLocaleDateString("de-DE"); };
 const money = n => `${Number(n||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} $`;
-const stars = l => l.rating ? `★ ${String(l.rating).replace(".",",")} (${l.reviews} Bewertungen)` : "–";
+const stars = l => l.reviews!=null ? `${l.rating?`★ ${String(l.rating).replace(".",",")} · `:""}${l.reviews} Bewertungen` : "prüft Claude";
 const scoreTag = s => s==null ? "–" : `<span class="score ${s>30?"hi":""}">${s<=15?"kaum aktiv":s<=30?"wenig aktiv":s<=50?"teils aktiv":"aktiv"} · ${s}/100</span>`;
 const statusTag = s => `<span class="status" style="color:${ST[s]?.c}">${esc(ST[s]?.l||s)}</span>`;
 
@@ -434,7 +399,6 @@ async function refresh(full){
   if(st.error){ toast("Fehler beim Laden: " + st.error.message); return; }
   S.settings = st.data.data; S.agents = ag.data||[]; S.counts = cnt.data||{};
   S.statusCounts = {}; for(const r of sc.data||[]) S.statusCounts[r.status]=(S.statusCounts[r.status]||0)+1;
-  if(full || !S.keys?.google){ const r = await sb.functions.invoke("lead-agents",{body:{action:"status"}}); S.keys = r.data || {anthropic:false,google:false}; }
   if(full) fillSettings();
   renderHeader(); renderSetup(); renderAgents(); renderFunnel();
   if(S.tab!=="settings") await loadTab();
@@ -442,7 +406,7 @@ async function refresh(full){
 
 function renderHeader(){
   const p = S.settings.paused;
-  const wait = !p && !S.keys?.google;
+  const wait = false;
   $("sysPill").className = "pill" + (p||wait?" off":"");
   $("sysPill").innerHTML = `<span class="dot ${p||wait?"err":"ok"}"></span>${p?"Pausiert":wait?"Wartet auf Google-Schlüssel":"Läuft"}`;
   $("pauseBtn").textContent = p ? "Starten" : "Pausieren";
@@ -456,19 +420,17 @@ function renderHeader(){
 }
 
 function renderSetup(){
-  const g = !!S.keys?.google;
-  $("setup").classList.toggle("hidden", g);
-  $("pausedNote").classList.toggle("hidden", !(S.settings.paused && g));
+  $("pausedNote").classList.toggle("hidden", !S.settings.paused);
 }
 
 function renderAgents(){
-  const keysMissing = !S.keys?.google;
+  const keysMissing = false;
   const ABO = {social:1,contact:1,texter:1};
   $("agents").innerHTML = S.agents.map((a,i) => {
     const fresh = a.last_run_at && (Date.now()-new Date(a.last_run_at)) < 20*60000;
     const dot = S.busy[a.key] ? "busy" : a.last_ok===false ? "err" : fresh ? "ok" : "";
     const q = a.key==="scout" ? null : (S.statusCounts[QUEUE[a.key]]||0);
-    let msg = S.busy[a.key] ? "Arbeitet gerade …" : a.key==="scout" && keysMissing ? "Wartet auf den Google-Schlüssel" : a.last_message || (ABO[a.key] ? "Wartet auf den ersten Claude-Durchlauf" : "Noch nicht gelaufen");
+    let msg = S.busy[a.key] ? "Arbeitet gerade …" : a.last_message || (ABO[a.key] ? "Wartet auf den ersten Claude-Durchlauf" : "Noch nicht gelaufen");
     return `<div class="agent">
       <span class="num">Schritt ${i+1}</span>
       <h3>${esc(agName(a.key))}</h3>
@@ -482,7 +444,7 @@ function renderAgents(){
 function renderFunnel(){
   const total = Object.values(S.statusCounts).reduce((a,b)=>a+b,0);
   $("funnelTitle").textContent = total ? `Fortschritt – ${total} Firmen` : "Fortschritt";
-  if(!total){ $("funnel").innerHTML = `<p class="muted">Noch keine Firmen. Sobald der Google-Schlüssel drin ist und das System läuft, geht es los.</p>`; return; }
+  if(!total){ $("funnel").innerHTML = `<p class="muted">Noch keine Firmen. Sobald das System läuft, geht es los.</p>`; return; }
   const reached = st => FLOW.slice(FLOW.indexOf(st)).reduce((a,k)=>a+(S.statusCounts[k]||0),0);
   const rows = [
     ["Gefunden", total, ""],
@@ -616,10 +578,6 @@ async function setPaused(paused){
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast(error.message);
   S.settings = data; renderHeader(); renderSetup();
-  if(!paused && !S.keys?.google){
-    showTab("ov"); $("setup").scrollIntoView({behavior:"smooth"});
-    return toast("Eingeschaltet – aber ohne Google-Schlüssel kann noch nichts gesucht werden. Bitte zuerst eintragen.");
-  }
   toast(paused ? "Pausiert" : "Läuft – die Firmensuche startet in den nächsten 15 Minuten");
 }
 $("pauseBtn").addEventListener("click", () => setPaused(!S.settings.paused));
@@ -721,21 +679,9 @@ function fillSettings(){
   $("s_branchen").value=(s.branchen||[]).join("\n"); $("s_staedte").value=(s.staedte||[]).join("\n");
   $("s_rmin").value=s.review_min; $("s_rmax").value=s.review_max; $("s_score").value=s.max_social_score; $("s_web").checked=!!s.require_website;
   $("s_daily").value=s.daily_new_leads; $("s_batch").value=s.runner_batch||10;
-  const k = ok => ok ? "✓ eingetragen" : "<span style='color:var(--claret)'>fehlt noch</span>";
-  $("keys").innerHTML = `<dt>Status</dt><dd>${k(S.keys?.google)}</dd>`;
   $("agentToggles").innerHTML = S.agents.map(a=>`<div><label class="switch"><input type="checkbox" data-toggle="${a.key}" ${a.enabled?"checked":""}> ${esc(agName(a.key))}</label></div>`).join("");
 }
 
-async function saveKeys(anthropic, google, clear){
-  if(!google.trim()) return toast("Bitte den Schlüssel einfügen");
-  const { data, error } = await sb.functions.invoke("lead-agents", { body:{ action:"set_keys", anthropic, google } });
-  if(error || data?.error) return toast("Speichern fehlgeschlagen: " + (data?.error || error.message));
-  clear();
-  S.keys = data; fillSettings(); renderSetup(); renderAgents();
-  toast(data.google ? "Fertig! Die Firmensuche startet in den nächsten Minuten." : "Gespeichert");
-}
-$("keyForm").addEventListener("submit", e => { e.preventDefault(); saveKeys("", $("k_google").value, ()=>{ $("k_google").value=""; }); });
-$("keyForm2").addEventListener("submit", e => { e.preventDefault(); saveKeys("", $("k2_google").value, ()=>{ $("k2_google").value=""; }); });
 
 const lines = v => v.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
 async function saveAll(e, note){
@@ -756,8 +702,6 @@ $("zielForm").addEventListener("submit", e => saveAll(e, "saved2"));
 // ---------- Selbst suchen ----------
 const F = { list:[], was:"", wo:"", label:"", done:false };
 function fillFind(){
-  if(!$("f_rmin").value) $("f_rmin").value = S.settings.review_min ?? 30;
-  if(!$("f_rmax").value) $("f_rmax").value = S.settings.review_max ?? 1000;
   if(!F.done) $("f_web").checked = !!S.settings.require_website;
 }
 function renderFind(){
@@ -777,7 +721,7 @@ function renderFind(){
       const w = safeUrl(x.website), m = safeUrl(x.maps_url);
       return `<tr class="${lock?"off":""}"><td><input type="checkbox" data-fi="${i}" ${x.sel?"checked":""} ${lock?"disabled":""} aria-label="${esc(x.name)} auswählen"></td>
         <td><b>${esc(x.name)}</b><div class="small muted">${esc(x.adresse||"")}</div></td>
-        <td style="white-space:nowrap">${x.rating!=null?`★ ${String(x.rating).replace(".",",")}`:"–"} · ${x.reviews}${m?` · <a href="${esc(m)}" target="_blank" rel="noopener">Karte</a>`:""}</td>
+        <td style="white-space:nowrap">${m?`<a href="${esc(m)}" target="_blank" rel="noopener">ansehen</a>`:"–"}</td>
         <td>${w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(new URL(w).hostname.replace(/^www\./,""))}</a>`:"–"}</td>
         <td>${tag}</td></tr>`;
     }).join("")}
@@ -787,10 +731,9 @@ function renderFind(){
 }
 $("findForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if(!S.keys?.google){ showTab("ov"); return toast("Zuerst den Google-Schlüssel eintragen – dann kannst du suchen."); }
   const b = $("findBtn"); b.disabled = true; b.textContent = "Suche läuft …";
   const body = { action:"search", was:$("f_was").value.trim(), wo:$("f_wo").value.trim(), anzahl:+$("f_anz").value,
-    rmin:+$("f_rmin").value||0, rmax:+$("f_rmax").value||100000, nur_webseite:$("f_web").checked };
+    nur_webseite:$("f_web").checked };
   const { data, error } = await sb.functions.invoke("lead-agents",{ body });
   b.disabled = false; b.textContent = "Suchen";
   if(error || data?.error) return toast(data?.error || "Suche fehlgeschlagen – bitte nochmal versuchen");
