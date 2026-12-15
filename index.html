@@ -124,6 +124,13 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--tealbg)}
 @media(max-width:560px){.filters{grid-template-columns:minmax(0,1fr)}}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.res td:first-child{width:2.5em}
+.res tr.off td{color:var(--mute)}
+.res input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.tag.ok{background:var(--tealbg);color:var(--teal)}.tag.no{background:var(--line);color:var(--mute)}.tag.bad{background:var(--claretbg);color:var(--claret)}
+.grid4{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr);gap:0 16px}
+@media(max-width:700px){.grid4{grid-template-columns:minmax(0,1fr)}}
 details.adv{margin-top:16px}
 details.adv summary{cursor:pointer;font-weight:700;padding:12px 0}
 .switch{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer;margin:6px 0;color:var(--ink)}
@@ -163,6 +170,7 @@ dialog .body{padding:4px 20px 20px}
       <div class="brand">Lead-Agenten</div>
       <nav class="menu" id="tabs" aria-label="Menü">
         <button data-t="ov" class="on">Übersicht</button>
+        <button data-t="find">Suchen</button>
         <button data-t="ready">Nachrichten <span class="badge hidden" id="readyBadge">0</span></button>
         <button data-t="all">Alle Firmen</button>
         <button data-t="black">Sperrliste</button>
@@ -230,6 +238,44 @@ dialog .body{padding:4px 20px 20px}
     </section>
 
     <!-- ===== Nachrichten ===== -->
+    <section id="t-find" class="hidden">
+      <div class="page-head"><h1>Suchen</h1><p class="muted">Selbst gezielt Firmen suchen – oder festlegen, wen das System automatisch sucht.</p></div>
+
+      <div class="box" style="margin-top:0">
+        <h2>Selbst suchen</h2>
+        <p>Eine Branche, einen Ort oder auch eine einzelne Firma eingeben. Du siehst die Treffer zuerst und entscheidest, welche ins System kommen.</p>
+        <form id="findForm">
+          <div class="grid4">
+            <div><label for="f_was">Was suchst du?</label><input id="f_was" placeholder="z. B. Friseur, Café oder „Bäckerei Hansen“" required></div>
+            <div><label for="f_wo">Wo?</label><input id="f_wo" placeholder="z. B. Flensburg"></div>
+            <div><label for="f_anz">Wie viele Treffer?</label><select id="f_anz"><option>10</option><option selected>20</option><option>40</option><option>60</option></select></div>
+          </div>
+          <div class="grid4">
+            <div><label for="f_rmin">Google-Bewertungen mindestens</label><input id="f_rmin" type="number" min="0"></div>
+            <div><label for="f_rmax">höchstens</label><input id="f_rmax" type="number" min="1"></div>
+            <div><label class="switch" style="margin-top:40px"><input id="f_web" type="checkbox"> Nur mit Webseite</label></div>
+          </div>
+          <p class="row" style="margin-top:16px"><button class="pri" type="submit" id="findBtn">Suchen</button><span class="small muted">Kostet nichts extra – läuft über dein Google-Gratiskontingent.</span></p>
+        </form>
+        <div id="findOut"></div>
+      </div>
+
+      <form id="zielForm" class="box">
+        <h2>Automatische Suche</h2>
+        <p>Danach sucht das System von selbst, sobald es läuft.</p>
+        <div class="grid2">
+          <div><label for="s_branchen">Branchen (eine pro Zeile)</label><textarea id="s_branchen" rows="8"></textarea></div>
+          <div><label for="s_staedte">Städte (eine pro Zeile)</label><textarea id="s_staedte" rows="8"></textarea></div>
+          <div><label for="s_rmin">Mindestens so viele Google-Bewertungen</label><input id="s_rmin" type="number" min="0"></div>
+          <div><label for="s_rmax">Höchstens so viele Google-Bewertungen</label><input id="s_rmax" type="number" min="1"></div>
+          <div><label for="s_daily">Neue Firmen pro Tag (höchstens)</label><input id="s_daily" type="number" min="0" max="200"></div>
+          <div><label for="s_batch">Firmen pro Claude-Durchlauf (2× täglich, 1–15)</label><input id="s_batch" type="number" min="1" max="15"></div>
+          <div><label class="switch" style="margin-top:12px"><input id="s_web" type="checkbox"> Nur Firmen mit eigener Webseite</label></div>
+        </div>
+        <p class="row" style="margin-top:18px"><button class="pri" type="submit">Speichern</button><span id="saved2" class="small muted"></span></p>
+      </form>
+    </section>
+
     <section id="t-ready" class="hidden">
       <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Nachrichten zum Kopieren. Du kannst den Text vorher ändern. Nach dem Senden auf „Angeschrieben“ klicken.</p></div>
       <div id="readyList"></div>
@@ -279,15 +325,6 @@ dialog .body{padding:4px 20px 20px}
             <div><label for="s_anrede">Anrede in den Nachrichten</label><select id="s_anrede"><option value="Du">Du</option><option value="Sie">Sie</option></select></div>
           </div>
         </div>
-        <div class="box">
-          <h2>Wen das System sucht</h2>
-          <div class="grid2">
-            <div><label for="s_staedte">Städte (eine pro Zeile)</label><textarea id="s_staedte" rows="8"></textarea></div>
-            <div><label for="s_branchen">Branchen (eine pro Zeile)</label><textarea id="s_branchen" rows="8"></textarea></div>
-            <div><label for="s_rmin">Mindestens so viele Google-Bewertungen</label><input id="s_rmin" type="number" min="0"></div>
-            <div><label for="s_rmax">Höchstens so viele Google-Bewertungen</label><input id="s_rmax" type="number" min="1"></div>
-          </div>
-        </div>
 
         <details class="adv box">
           <summary>Erweitert (musst du normalerweise nicht ändern)</summary>
@@ -295,8 +332,6 @@ dialog .body{padding:4px 20px 20px}
             <div><label for="s_ton">Ton der Nachrichten</label><input id="s_ton"></div>
             <div><label for="s_cta">Was du als nächsten Schritt willst</label><input id="s_cta"></div>
             <div><label for="s_score">Wie aktiv darf die Firma auf Social Media höchstens sein? (0 = gar nicht, 100 = Profi)</label><input id="s_score" type="number" min="0" max="100"></div>
-            <div><label class="switch" style="margin-top:40px"><input id="s_web" type="checkbox"> Nur Firmen mit eigener Webseite</label></div>
-            <div><label for="s_daily">Höchstens so viele neue Firmen pro Tag</label><input id="s_daily" type="number" min="0"></div>
           </div>
           <h3 style="margin-top:22px">Helfer einzeln an/aus</h3>
           <div id="agentToggles"></div>
@@ -407,8 +442,9 @@ async function refresh(full){
 
 function renderHeader(){
   const p = S.settings.paused;
-  $("sysPill").className = "pill" + (p?" off":"");
-  $("sysPill").innerHTML = `<span class="dot ${p?"err":"ok"}"></span>${p?"Pausiert":"Läuft"}`;
+  const wait = !p && !S.keys?.google;
+  $("sysPill").className = "pill" + (p||wait?" off":"");
+  $("sysPill").innerHTML = `<span class="dot ${p||wait?"err":"ok"}"></span>${p?"Pausiert":wait?"Wartet auf Google-Schlüssel":"Läuft"}`;
   $("pauseBtn").textContent = p ? "Starten" : "Pausieren";
   $("pauseBtn").className = p ? "pri" : "";
   const ready = S.statusCounts.bereit || 0;
@@ -463,13 +499,13 @@ function renderFunnel(){
 }
 
 // ---------- Menü ----------
-const TABS = ["ov","ready","all","black","settings"];
+const TABS = ["ov","find","ready","all","black","settings"];
 function showTab(t){
   S.tab = t;
   for(const x of $("tabs").children) x.classList.toggle("on", x.dataset.t===t);
   for(const k of TABS) $("t-"+k).classList.toggle("hidden", k!==t);
   window.scrollTo({top:0});
-  if(t==="settings"){ fillSettings(); renderSearch(); } else loadTab();
+  if(t==="settings"){ fillSettings(); renderSearch(); } else if(t==="find"){ fillSettings(); fillFind(); } else loadTab();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
 
@@ -580,7 +616,11 @@ async function setPaused(paused){
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast(error.message);
   S.settings = data; renderHeader(); renderSetup();
-  toast(paused ? "Pausiert" : "Läuft – die Helfer starten in den nächsten Minuten");
+  if(!paused && !S.keys?.google){
+    showTab("ov"); $("setup").scrollIntoView({behavior:"smooth"});
+    return toast("Eingeschaltet – aber ohne Google-Schlüssel kann noch nichts gesucht werden. Bitte zuerst eintragen.");
+  }
+  toast(paused ? "Pausiert" : "Läuft – die Firmensuche startet in den nächsten 15 Minuten");
 }
 $("pauseBtn").addEventListener("click", () => setPaused(!S.settings.paused));
 
@@ -680,7 +720,7 @@ function fillSettings(){
   $("s_ton").value=p.ton||""; $("s_cta").value=p.cta||""; $("s_anrede").value=s.anrede||"Du";
   $("s_branchen").value=(s.branchen||[]).join("\n"); $("s_staedte").value=(s.staedte||[]).join("\n");
   $("s_rmin").value=s.review_min; $("s_rmax").value=s.review_max; $("s_score").value=s.max_social_score; $("s_web").checked=!!s.require_website;
-  $("s_daily").value=s.daily_new_leads;
+  $("s_daily").value=s.daily_new_leads; $("s_batch").value=s.runner_batch||10;
   const k = ok => ok ? "✓ eingetragen" : "<span style='color:var(--claret)'>fehlt noch</span>";
   $("keys").innerHTML = `<dt>Status</dt><dd>${k(S.keys?.google)}</dd>`;
   $("agentToggles").innerHTML = S.agents.map(a=>`<div><label class="switch"><input type="checkbox" data-toggle="${a.key}" ${a.enabled?"checked":""}> ${esc(agName(a.key))}</label></div>`).join("");
@@ -698,17 +738,79 @@ $("keyForm").addEventListener("submit", e => { e.preventDefault(); saveKeys("", 
 $("keyForm2").addEventListener("submit", e => { e.preventDefault(); saveKeys("", $("k2_google").value, ()=>{ $("k2_google").value=""; }); });
 
 const lines = v => v.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
-$("setForm").addEventListener("submit", async e => {
+async function saveAll(e, note){
   e.preventDefault();
   const data = {...S.settings,
     profil:{ ...(S.settings.profil||{}), name:$("s_name").value.trim(), firma:$("s_firma").value.trim(), leistung:$("s_leistung").value.trim(), portfolio:$("s_portfolio").value.trim(), ton:$("s_ton").value.trim(), cta:$("s_cta").value.trim() },
     anrede:$("s_anrede").value, branchen:lines($("s_branchen").value), staedte:lines($("s_staedte").value),
     review_min:+$("s_rmin").value||0, review_max:+$("s_rmax").value||1000, max_social_score:+$("s_score").value||45, require_website:$("s_web").checked,
-    daily_new_leads:+$("s_daily").value||0 };
+    daily_new_leads:Math.max(0,+$("s_daily").value||0), runner_batch:Math.min(15,Math.max(1,+$("s_batch").value||10)) };
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast("Fehler: "+error.message);
-  S.settings = data; $("saved").textContent = "Gespeichert um " + new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-  toast("Einstellungen gespeichert");
+  S.settings = data; $(note).textContent = "Gespeichert um " + new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  toast("Gespeichert");
+}
+$("setForm").addEventListener("submit", e => saveAll(e, "saved"));
+$("zielForm").addEventListener("submit", e => saveAll(e, "saved2"));
+
+// ---------- Selbst suchen ----------
+const F = { list:[], was:"", wo:"", label:"", done:false };
+function fillFind(){
+  if(!$("f_rmin").value) $("f_rmin").value = S.settings.review_min ?? 30;
+  if(!$("f_rmax").value) $("f_rmax").value = S.settings.review_max ?? 1000;
+  if(!F.done) $("f_web").checked = !!S.settings.require_website;
+}
+function renderFind(){
+  if(!F.list.length){ $("findOut").innerHTML = `<div class="empty" style="margin-top:16px">Keine Treffer. Versuch es mit einem anderen Begriff oder Ort.</div>`; return; }
+  const n = F.list.filter(x=>x.sel).length;
+  const ok = F.list.filter(x=>x.passt && !x.bekannt && !x.gesperrt).length;
+  $("findOut").innerHTML = `
+    <h3 style="margin-top:22px">${F.list.length} Treffer für „${esc(F.label)}“ · ${ok} passen</h3>
+    <p class="row small" style="margin:8px 0"><button type="button" class="sm" data-fsel="ok">Nur passende auswählen</button><button type="button" class="sm" data-fsel="all">Alle auswählen</button><button type="button" class="sm" data-fsel="none">Keine</button></p>
+    <div class="scroll"><table class="res"><thead><tr><th></th><th>Firma</th><th>Google</th><th>Webseite</th><th>Hinweis</th></tr></thead><tbody>
+    ${F.list.map((x,i)=>{
+      const lock = !!(x.gesperrt || x.bekannt);
+      const tag = x.gesperrt ? `<span class="tag bad">Gesperrt (${esc(x.gesperrt)})</span>`
+        : x.added ? `<span class="tag ok">✓ Übernommen</span>`
+        : x.bekannt ? `<span class="tag no">Schon im System</span>`
+        : x.passt ? `<span class="tag ok">Passt</span>` : `<span class="tag no">${esc(x.gruende.join(", "))}</span>`;
+      const w = safeUrl(x.website), m = safeUrl(x.maps_url);
+      return `<tr class="${lock?"off":""}"><td><input type="checkbox" data-fi="${i}" ${x.sel?"checked":""} ${lock?"disabled":""} aria-label="${esc(x.name)} auswählen"></td>
+        <td><b>${esc(x.name)}</b><div class="small muted">${esc(x.adresse||"")}</div></td>
+        <td style="white-space:nowrap">${x.rating!=null?`★ ${String(x.rating).replace(".",",")}`:"–"} · ${x.reviews}${m?` · <a href="${esc(m)}" target="_blank" rel="noopener">Karte</a>`:""}</td>
+        <td>${w?`<a href="${esc(w)}" target="_blank" rel="noopener">${esc(new URL(w).hostname.replace(/^www\./,""))}</a>`:"–"}</td>
+        <td>${tag}</td></tr>`;
+    }).join("")}
+    </tbody></table></div>
+    <p class="row" style="margin-top:14px"><button type="button" class="pri" id="addBtn" ${n?"":"disabled"}>${n} ${n===1?"Firma":"Firmen"} übernehmen</button>
+    <span class="small muted">Claude prüft sie beim nächsten Durchlauf (8 oder 14 Uhr) und schreibt die Nachrichten. Verschickt wird nichts.</span></p>`;
+}
+$("findForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!S.keys?.google){ showTab("ov"); return toast("Zuerst den Google-Schlüssel eintragen – dann kannst du suchen."); }
+  const b = $("findBtn"); b.disabled = true; b.textContent = "Suche läuft …";
+  const body = { action:"search", was:$("f_was").value.trim(), wo:$("f_wo").value.trim(), anzahl:+$("f_anz").value,
+    rmin:+$("f_rmin").value||0, rmax:+$("f_rmax").value||100000, nur_webseite:$("f_web").checked };
+  const { data, error } = await sb.functions.invoke("lead-agents",{ body });
+  b.disabled = false; b.textContent = "Suchen";
+  if(error || data?.error) return toast(data?.error || "Suche fehlgeschlagen – bitte nochmal versuchen");
+  F.done = true; F.was = body.was; F.wo = body.wo; F.label = data.gesucht;
+  F.list = (data.treffer||[]).map(x => ({...x, sel: !!(x.passt && !x.bekannt && !x.gesperrt)}));
+  renderFind();
+});
+$("findOut").addEventListener("change", e => { const c = e.target.closest("[data-fi]"); if(c){ F.list[+c.dataset.fi].sel = c.checked; renderFind(); } });
+$("findOut").addEventListener("click", async e => {
+  const s = e.target.closest("[data-fsel]");
+  if(s){ for(const x of F.list){ const lock = x.gesperrt || x.bekannt; x.sel = !lock && (s.dataset.fsel==="all" || (s.dataset.fsel==="ok" && x.passt)); } return renderFind(); }
+  if(e.target.id !== "addBtn") return;
+  const firmen = F.list.filter(x=>x.sel);
+  e.target.disabled = true; e.target.textContent = "Wird übernommen …";
+  const { data, error } = await sb.functions.invoke("lead-agents",{ body:{ action:"add", firmen, branche:F.was, stadt:F.wo } });
+  if(error || data?.error){ toast(data?.error || "Fehler beim Übernehmen"); return renderFind(); }
+  for(const x of firmen){ x.bekannt = "neu"; x.added = true; x.sel = false; }
+  renderFind();
+  toast(`${data.neu} ${data.neu===1?"Firma":"Firmen"} übernommen${data.gesperrt?` · ${data.gesperrt} gesperrt`:""}`);
+  refresh(false);
 });
 
 boot();
