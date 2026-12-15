@@ -20,7 +20,7 @@ p{margin:6px 0 0}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:40px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 button:hover,.btn:hover{border-color:var(--teal)}
-button.pri,.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button.pri,.btn.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#10201f)}
 button.danger{color:var(--claret)}
 button.sm{min-height:32px;padding:4px 10px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
@@ -49,11 +49,11 @@ nav.menu .badge{background:var(--claret);color:#fff;border-radius:99px;font-size
 @media(min-width:900px){nav.menu{order:0;flex:1 1 auto}.top .wrap{flex-wrap:nowrap}}
 @media(max-width:600px){.top #sysPill{display:none}.brand{font-size:16px}.top .actions button{font-size:14px;padding:5px 10px;min-height:34px}nav.menu button{padding:8px 11px}}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;background:#16353a;color:#3fb3bd;white-space:nowrap}
-.pill.off{background:#3d1a26;color:#e45a87}
+.pill.work{background:#3a2a12;color:#f0a04b}.pill.off{background:#3d1a26;color:#e45a87}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none;display:inline-block}
 .dot.ok{background:var(--ok)}.dot.err{background:var(--claret)}.dot.busy{background:var(--warn)}
 
-main{padding:26px 0 60px}
+main.wrap{padding-top:30px;padding-bottom:60px}
 .page-head{margin-bottom:18px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
 .box h2+p,.box h3+p{color:var(--mute)}
@@ -71,33 +71,49 @@ main{padding:26px 0 60px}
 .step .doneMsg{color:var(--ok);font-weight:600;margin-top:8px}
 .notice{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--claretbg);color:var(--claret);border-radius:12px;padding:14px 18px;margin-bottom:18px;font-weight:600}
 
-/* Kennzahlen */
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-@media(max-width:620px){.tiles{grid-template-columns:minmax(0,1fr)}}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1}
-.tile span{font-size:14px;color:var(--mute)}
+/* Übersicht: was ist jetzt zu tun */
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:22px}
+.now>div:first-child{flex:1 1 320px}
+.now h1{font-size:clamp(26px,4vw,40px);text-wrap:balance}
 
-/* Ablauf der Agenten */
-.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-@media(max-width:980px){.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.agents{grid-template-columns:minmax(0,1fr)}}
-.agent{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.agent .num{font-size:13px;font-weight:800;color:var(--teal)}
-.agent .what{font-size:14px;color:var(--mute)}
-.agent .state{display:flex;gap:8px;align-items:flex-start;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
-.agent .state .dot{margin-top:6px}
-.agent .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+/* Ablauf */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 12px 20px}
+.st{position:relative;text-align:center;padding:0 8px}
+.ic{position:relative;z-index:1;width:60px;height:60px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--tealbg);color:var(--teal)}
+.ic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.st.you .ic{background:var(--claretbg);color:var(--claret)}
+.st b{display:block;font-size:34px;font-weight:800;line-height:1.1;margin-top:12px;font-variant-numeric:tabular-nums}
+.st strong{display:block;font-size:16px;line-height:1.3}
+.st p{font-size:14px;color:var(--mute);margin:4px auto 0;max-width:21ch;text-wrap:balance}
+.flow{position:absolute;top:29px;left:calc(50% + 38px);width:calc(100% - 76px);height:3px;border-radius:3px;background:var(--line);container-type:size}
+.flow i{position:absolute;top:-4px;left:-5px;width:11px;height:11px;border-radius:50%;background:var(--teal);opacity:0}
+.st:nth-child(4) .flow i{background:var(--claret)}
+.pipe.intro .st:not(.run) .flow i:first-child{animation:go .6s cubic-bezier(.4,0,.2,1) calc(var(--n)*.45s + .2s) both}
+.pipe.intro .ic{animation:hit .5s ease-out calc(var(--n)*.45s) both}
+.st.run .flow i{animation:go 1.8s linear infinite}
+.st.run .flow i:nth-child(2){animation-delay:.6s}.st.run .flow i:nth-child(3){animation-delay:1.2s}
+.st.run .ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid currentColor;animation:ring 1.8s ease-out infinite}
+@keyframes go{0%{transform:translateX(0);opacity:0}15%,85%{opacity:1}100%{transform:translateX(100cqw);opacity:0}}
+@keyframes goV{0%{transform:translateY(0);opacity:0}15%,85%{opacity:1}100%{transform:translateY(100cqh);opacity:0}}
+@keyframes hit{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.5);opacity:0}}
+@media(max-width:760px){
+.pipe{grid-template-columns:minmax(0,1fr);padding:20px 18px 4px}
+.st{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;text-align:start;padding:0 0 26px;align-items:center}
+.ic{width:52px;height:52px;margin:0;grid-row:1/3}
+.st b{grid-column:3;grid-row:1/3;margin:0;font-size:28px}
+.st strong{grid-column:2;grid-row:1;align-self:end}.st p{grid-column:2;grid-row:2;margin:0;max-width:none;align-self:start}
+.flow{top:56px;left:25px;width:3px;height:calc(100% - 60px)}
+.flow i{top:-5px;left:-4px}
+.pipe.intro .st:not(.run) .flow i:first-child,.st.run .flow i{animation-name:goV}}
 
-.funnel{display:grid;gap:6px;margin-top:12px}
-.fbar{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
-.fbar i{display:block;height:20px;border-radius:4px;background:var(--teal);min-width:2px}
-.fbar.out i{background:var(--line)}.fbar.win i{background:var(--claret)}
-.fbar b{text-align:right}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.log{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
-.log li{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.prog{margin-top:22px}
+.prog .t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.prog .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog .bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--teal);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.safe{margin-top:22px;font-size:15px;color:var(--mute);max-width:70ch}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .log li .dot{margin-top:6px}
 .log time{color:var(--mute);white-space:nowrap}
 
@@ -146,7 +162,7 @@ dialog .body{padding:4px 20px 20px}
 .login{max-width:400px;margin:12vh auto;padding:0 20px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -189,35 +205,34 @@ dialog .body{padding:4px 20px 20px}
     <!-- ===== Übersicht ===== -->
     <section id="t-ov">
 
-      <div id="pausedNote" class="notice hidden">Das System ist pausiert – es werden keine neuen Firmen gesucht. <button class="pri" data-resume>Jetzt starten</button></div>
+      <div id="pausedNote" class="notice hidden">Das System ist pausiert. Es werden keine neuen Firmen gesucht. <button class="pri" data-resume>Jetzt starten</button></div>
 
-      <div class="tiles">
-        <div class="tile"><b id="tNew">0</b><span>Firmen heute gefunden</span></div>
-        <div class="tile"><b id="tReady">0</b><span>Nachrichten warten auf dich</span></div>
-        <div class="tile"><b>Nur auf Zuruf</b><span>kein Zeitplan</span></div>
+      <div class="now">
+        <div><h1 id="nowTitle">Einen Moment …</h1><p class="muted" id="nowSub"></p></div>
+        <div class="row"><button class="pri" id="goReady">Mails ansehen</button><button id="goFind">Firmen suchen</button></div>
       </div>
 
-      <div class="box">
-        <h2>So arbeitet das System</h2>
-        <p>Läuft in der Cloud, auch wenn dein Computer aus ist. Nichts läuft automatisch: Gesucht und geprüft wird nur, wenn du es sagst – über dein Abo, ohne Zusatzkosten. Verschickt wird nie etwas: Die fertigen Nachrichten landen unter <strong>Nachrichten</strong>, du entscheidest.</p>
-        <div id="agents" class="agents"></div>
+      <div class="pipe" id="pipe">
+        <div class="st" data-st="find" style="--n:0"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span><b>0</b><strong>Gefunden</strong><p></p></div>
+        <div class="st" data-st="check" style="--n:1"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg></span><b>0</b><strong>Geprüft</strong><p></p></div>
+        <div class="st" data-st="fit" style="--n:2"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></svg></span><b>0</b><strong>Passt zu dir</strong><p></p></div>
+        <div class="st" data-st="mail" style="--n:3"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg></span><b>0</b><strong>Mail fertig</strong><p></p></div>
+        <div class="st you" data-st="you" style="--n:4"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c.6-4.200 3.600-6.500 7.500-6.500s6.900 2.300 7.500 6.500"/></svg></span><b>0</b><strong>Von dir verschickt</strong><p></p></div>
       </div>
 
-      <div class="two">
-        <div class="box">
-          <h2 id="funnelTitle">Fortschritt</h2>
-          <div id="funnel" class="funnel"></div>
-        </div>
-        <div class="box">
-          <h2>Was zuletzt passiert ist</h2>
-          <ul class="log" id="logList"></ul>
-        </div>
-      </div>
+      <div class="prog"><div class="t"><strong id="progT"></strong><span class="muted" id="progR"></span></div><div class="bar"><i id="progB"></i></div></div>
+
+      <p class="safe">Verschickt wird hier nie etwas von allein. Gesucht wird nur, wenn du es sagst, und es kostet nichts extra.</p>
+
+      <details class="adv">
+        <summary>Was zuletzt passiert ist</summary>
+        <ul class="log" id="logList"></ul>
+      </details>
     </section>
 
     <!-- ===== Nachrichten ===== -->
     <section id="t-find" class="hidden">
-      <div class="page-head"><h1>Suchen</h1><p class="muted">Selbst gezielt Firmen suchen – oder festlegen, wen das System automatisch sucht.</p></div>
+      <div class="page-head"><h1>Suchen</h1><p class="muted">Selbst gezielt Firmen suchen – oder deine Zielgruppe festlegen.</p></div>
 
       <div class="box" style="margin-top:0">
         <h2>Selbst suchen</h2>
@@ -235,15 +250,15 @@ dialog .body{padding:4px 20px 20px}
       </div>
 
       <form id="zielForm" class="box">
-        <h2>Automatische Suche</h2>
-        <p>Danach sucht das System von selbst, sobald es läuft.</p>
+        <h2>Deine Zielgruppe</h2>
+        <p>Danach wird gesucht, wenn du eine große Suche startest. Von allein läuft nichts.</p>
         <div class="grid2">
           <div><label for="s_branchen">Branchen (eine pro Zeile)</label><textarea id="s_branchen" rows="8"></textarea></div>
           <div><label for="s_staedte">Städte (eine pro Zeile)</label><textarea id="s_staedte" rows="8"></textarea></div>
           <div><label for="s_rmin">Mindestens so viele Google-Bewertungen</label><input id="s_rmin" type="number" min="0"></div>
           <div><label for="s_rmax">Höchstens so viele Google-Bewertungen</label><input id="s_rmax" type="number" min="1"></div>
-          <div><label for="s_daily">Neue Firmen pro Tag (höchstens)</label><input id="s_daily" type="number" min="0" max="200"></div>
-          <div><label for="s_batch">Firmen pro Claude-Durchlauf (2× täglich, 1–15)</label><input id="s_batch" type="number" min="1" max="15"></div>
+          <div><label for="s_daily">Neue Firmen pro Tag (höchstens 200)</label><input id="s_daily" type="number" min="0" max="200"></div>
+          <div><label for="s_batch">Firmen pro Claude-Durchlauf (1–15)</label><input id="s_batch" type="number" min="1" max="15"></div>
           <div><label class="switch" style="margin-top:12px"><input id="s_web" type="checkbox"> Nur Firmen mit eigener Webseite</label></div>
         </div>
         <p class="row" style="margin-top:18px"><button class="pri" type="submit">Speichern</button><span id="saved2" class="small muted"></span></p>
@@ -336,8 +351,6 @@ const ST = {
   kontakt:{l:"Kontakt gefunden",c:"var(--teal)"}, bereit:{l:"Nachricht fertig",c:"var(--claret)"}, kontaktiert:{l:"Angeschrieben",c:"var(--ink)"},
   antwort:{l:"Hat geantwortet",c:"var(--ok)"}, gewonnen:{l:"Kunde 🎉",c:"var(--ok)"}, verloren:{l:"Kein Interesse",c:"var(--mute)"}, fehler:{l:"Fehler",c:"var(--claret)"}, gesperrt:{l:"Gesperrt",c:"var(--claret)"}
 };
-const FLOW = ["neu","qualifiziert","kontakt","bereit","kontaktiert","antwort","gewonnen"];
-const QUEUE = {social:"neu",contact:"qualifiziert",texter:"kontakt"};
 const AG = {
   scout:{n:"Firmen finden", d:"Sucht kostenlos auf der Karte (OpenStreetMap) nach Firmen in deinen Städten und Branchen."},
   social:{n:"Social Media prüfen", d:"Schaut, ob die Firma Instagram, TikTok & Co. kaum nutzt. Nur dann geht's weiter."},
@@ -367,7 +380,7 @@ async function boot(){
   const { data: ok, error } = await sb.rpc("lead_claim_admin");
   if(error || !ok){ $("loginView").classList.remove("hidden"); $("loginErr").textContent = "Angemeldet, aber dieses Konto ist noch nicht freigeschaltet."; await sb.auth.signOut(); return; }
   $("loginView").classList.add("hidden"); $("app").classList.remove("hidden");
-  await refresh(true);
+  await refresh(true); playIntro();
   setInterval(()=>refresh(false), 10000);
 }
 $("loginForm").addEventListener("submit", async e => {
@@ -400,20 +413,23 @@ async function refresh(full){
   S.settings = st.data.data; S.agents = ag.data||[]; S.counts = cnt.data||{};
   S.statusCounts = {}; for(const r of sc.data||[]) S.statusCounts[r.status]=(S.statusCounts[r.status]||0)+1;
   if(full) fillSettings();
-  renderHeader(); renderSetup(); renderAgents(); renderFunnel();
+  renderHeader(); renderSetup(); renderPipe();
   if(S.tab!=="settings") await loadTab();
 }
 
+// Arbeitet gerade jemand? Nur dann laufen die Punkte dauerhaft.
+function working(){
+  const recent = k => { const a = S.agents.find(x=>x.key===k); return !!a?.last_run_at && Date.now()-new Date(a.last_run_at) < 150000; };
+  return { find: !!S.busy.scout || recent("scout"), check: recent("social") || recent("contact") || recent("texter") };
+}
+
 function renderHeader(){
-  const p = S.settings.paused;
-  const wait = false;
-  $("sysPill").className = "pill" + (p||wait?" off":"");
-  $("sysPill").innerHTML = `<span class="dot ${p||wait?"err":"ok"}"></span>${p?"Pausiert":wait?"Wartet auf Google-Schlüssel":"Läuft"}`;
+  const p = S.settings.paused, w = working(), act = !p && (w.find || w.check);
+  $("sysPill").className = "pill" + (p ? " off" : act ? " work" : "");
+  $("sysPill").innerHTML = `<span class="dot ${p?"err":act?"busy":"ok"}"></span>${p?"Pausiert":act?"Arbeitet":"Bereit"}`;
   $("pauseBtn").textContent = p ? "Starten" : "Pausieren";
   $("pauseBtn").className = p ? "pri" : "";
   const ready = S.statusCounts.bereit || 0;
-  $("tNew").textContent = S.counts.new_leads ?? 0;
-  $("tReady").textContent = ready;
   $("readyBadge").textContent = ready; $("readyBadge").classList.toggle("hidden", !ready);
 }
 
@@ -421,42 +437,40 @@ function renderSetup(){
   $("pausedNote").classList.toggle("hidden", !S.settings.paused);
 }
 
-function renderAgents(){
-  const keysMissing = false;
-  const ABO = {social:1,contact:1,texter:1};
-  $("agents").innerHTML = S.agents.map((a,i) => {
-    const fresh = a.last_run_at && (Date.now()-new Date(a.last_run_at)) < 20*60000;
-    const dot = S.busy[a.key] ? "busy" : a.last_ok===false ? "err" : fresh ? "ok" : "";
-    const q = a.key==="scout" ? null : (S.statusCounts[QUEUE[a.key]]||0);
-    let msg = S.busy[a.key] ? "Arbeitet gerade …" : a.last_message || (ABO[a.key] ? "Wartet auf den ersten Claude-Durchlauf" : "Noch nicht gelaufen");
-    return `<div class="agent">
-      <span class="num">Schritt ${i+1}</span>
-      <h3>${esc(agName(a.key))}</h3>
-      <div class="what">${esc(AG[a.key]?.d || a.beschreibung)}</div>
-      <div class="state"><span class="dot ${dot}"></span><div>${esc(msg)}</div></div>
-      <div class="foot"><span>${q==null ? "" : `${q} warten · `}${ago(a.last_run_at)}</span>${ABO[a.key] ? `<span>über dein Abo</span>` : `<button class="sm" data-run="${a.key}" ${keysMissing?"disabled":""}>Jetzt suchen</button>`}</div>
-    </div>`;
-  }).join("");
+function countTo(el, to){
+  const from = +el.dataset.v || 0; if(from===to && el.dataset.v) return;
+  el.dataset.v = to;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches || document.hidden){ el.textContent = to; return; }
+  const t0 = performance.now();
+  const step = t => { if(+el.dataset.v!==to) return; const k = Math.min(1,(t-t0)/900); el.textContent = Math.round(from+(to-from)*(1-(1-k)**3)); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
-function renderFunnel(){
-  const total = Object.values(S.statusCounts).reduce((a,b)=>a+b,0);
-  $("funnelTitle").textContent = total ? `Fortschritt – ${total} Firmen` : "Fortschritt";
-  if(!total){ $("funnel").innerHTML = `<p class="muted">Noch keine Firmen. Sobald das System läuft, geht es los.</p>`; return; }
-  const reached = st => FLOW.slice(FLOW.indexOf(st)).reduce((a,k)=>a+(S.statusCounts[k]||0),0);
-  const rows = [
-    ["Gefunden", total, ""],
-    ["Passt (wenig Social Media)", reached("qualifiziert"), ""],
-    ["Kontakt gefunden", reached("kontakt"), ""],
-    ["Nachricht fertig", reached("bereit"), ""],
-    ["Angeschrieben", reached("kontaktiert"), ""],
-    ["Hat geantwortet", reached("antwort"), ""],
-    ["Kunde", S.statusCounts.gewonnen||0, "win"],
-    ["Passt nicht", S.statusCounts.aussortiert||0, "out"],
-    ["Gesperrt", S.statusCounts.gesperrt||0, "out"],
-  ];
-  $("funnel").innerHTML = rows.map(([l,n,c]) => `<div class="fbar ${c}"><span>${l}</span><i style="width:${Math.max(n?2:0,n/total*100)}%"></i><b>${n}</b></div>`).join("");
+function renderPipe(){
+  const c = S.statusCounts, w = working(), n = k => c[k]||0;
+  const total = Object.values(c).reduce((a,b)=>a+b,0);
+  const sent = n("kontaktiert")+n("antwort")+n("gewonnen")+n("verloren");
+  const mails = n("bereit")+sent, fit = n("qualifiziert")+n("kontakt")+mails;
+  const open = n("neu"), done = total-open, ready = n("bereit");
+  const put = (k, num, text, run) => {
+    const e = document.querySelector(`[data-st="${k}"]`);
+    countTo(e.querySelector("b"), num); e.querySelector("p").textContent = text; e.classList.toggle("run", !!run && !S.settings.paused);
+  };
+  put("find", total, w.find ? "Sucht gerade auf der Karte" : "Auf der Karte, in deinen Städten", w.find);
+  put("check", done, w.check ? "Claude prüft gerade" : "Budget, Bewertungen und Social Media", w.check);
+  put("fit", fit, "Geld da, kaum Social Media", w.check);
+  put("mail", mails, ready ? `${ready} ${ready===1?"wartet":"warten"} auf dich` : "Keine wartet auf dich", false);
+  put("you", sent, n("antwort")+n("gewonnen") ? `${n("antwort")+n("gewonnen")} haben geantwortet` : "Du entscheidest, was rausgeht", false);
+  $("nowTitle").textContent = ready ? `${ready} ${ready===1?"Mail wartet":"Mails warten"} auf dich` : w.find ? "Neue Firmen werden gesucht" : w.check ? "Firmen werden geprüft" : "Gerade ist nichts zu tun";
+  $("nowSub").textContent = ready ? "Lies sie durch und verschick sie selbst, wenn sie dir gefällt." : open ? `${open} Firmen sind gefunden und warten auf die Prüfung.` : "Such neue Firmen oder gib Claude Bescheid.";
+  $("goReady").classList.toggle("hidden", !ready); $("goFind").classList.toggle("pri", !ready);
+  $("progT").textContent = total ? `${done} von ${total} Firmen geprüft` : "Noch keine Firmen gefunden";
+  $("progR").textContent = open ? `${open} noch offen` : "";
+  $("progB").style.width = total ? done/total*100+"%" : "0";
 }
+function playIntro(){ const p=$("pipe"); p.classList.remove("intro"); void p.offsetWidth; p.classList.add("intro"); }
+$("goReady").addEventListener("click", ()=>showTab("ready"));
+$("goFind").addEventListener("click", ()=>showTab("find"));
 
 // ---------- Menü ----------
 const TABS = ["ov","find","ready","all","black","settings"];
@@ -465,6 +479,7 @@ function showTab(t){
   for(const x of $("tabs").children) x.classList.toggle("on", x.dataset.t===t);
   for(const k of TABS) $("t-"+k).classList.toggle("hidden", k!==t);
   window.scrollTo({top:0});
+  if(t==="ov") playIntro();
   if(t==="settings"){ fillSettings(); renderSearch(); } else if(t==="find"){ fillSettings(); fillFind(); } else loadTab();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
@@ -547,8 +562,10 @@ let qT; $("q").addEventListener("input", ()=>{ clearTimeout(qT); qT=setTimeout(r
 $("fStatus").addEventListener("change", renderAll);
 
 async function renderLog(){
-  const { data } = await sb.from("lead_runs").select("created_at,agent,ok,message").order("created_at",{ascending:false}).limit(12);
-  $("logList").innerHTML = (data||[]).map(r => `<li><span class="dot ${r.ok?"ok":"err"}"></span><div><time>${new Date(r.created_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</time> · <strong>${esc(agName(r.agent))}</strong><div>${esc(r.message)}</div></div></li>`).join("") || `<li class="muted">Noch nichts passiert.</li>`;
+  const { data } = await sb.from("lead_runs").select("created_at,agent,ok,message").order("created_at",{ascending:false}).limit(120);
+  const g = []; // gleiche Meldungen hintereinander zusammenfassen
+  for(const r of data||[]){ const l = g[g.length-1]; if(l && l.agent===r.agent && l.message===r.message) l.n++; else g.push({...r,n:1}); }
+  $("logList").innerHTML = g.slice(0,12).map(r => `<li><span class="dot ${r.ok?"ok":"err"}"></span><div><time>${new Date(r.created_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</time> · <strong>${esc(agName(r.agent))}</strong>${r.n>1?` <span class="muted">(${r.n}×)</span>`:""}<div>${esc(r.message)}</div></div></li>`).join("") || `<li class="muted">Noch nichts passiert.</li>`;
 }
 
 async function renderSearch(){
@@ -558,7 +575,7 @@ async function renderSearch(){
 
 // ---------- Aktionen ----------
 async function runAgent(key, leadId){
-  S.busy[key] = true; renderAgents();
+  S.busy[key] = true; renderHeader(); renderPipe();
   const { error } = await sb.functions.invoke("lead-agents",{ body:{ agent:key, lead_id:leadId } });
   if(error) toast("Start fehlgeschlagen: " + error.message); else toast(`„${agName(key)}“ arbeitet …`);
   setTimeout(()=>{ S.busy[key]=false; refresh(false); }, key==="scout"?6000:45000);
@@ -574,7 +591,7 @@ async function setPaused(paused){
   const data = {...S.settings, paused};
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast(error.message);
-  S.settings = data; renderHeader(); renderSetup();
+  S.settings = data; renderHeader(); renderSetup(); renderPipe();
   toast(paused ? "Pausiert" : "Eingeschaltet – gesucht wird nur, wenn du es sagst");
 }
 $("pauseBtn").addEventListener("click", () => setPaused(!S.settings.paused));
