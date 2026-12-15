@@ -108,7 +108,7 @@ dialog .body{padding:4px 20px 20px}
 
 <div id="loginView" class="login hidden">
   <h1>Lead-Agenten</h1>
-  <p class="muted" id="loginHint">Melde dich an. Beim allerersten Mal: Konto anlegen – das erste Konto wird automatisch Admin, danach kommt niemand mehr rein.</p>
+  <p class="muted" id="loginHint">Melde dich an. Beim ersten Mal: Konto anlegen. Neue Konten haben keinen Zugriff, bis sie serverseitig freigeschaltet werden.</p>
   <form id="loginForm">
     <label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required>
     <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -277,6 +277,8 @@ const AGENT_NAMES = {scout:"Scout",social:"Social-Analyst",contact:"Kontakt-Find
 
 let S = {settings:null, agents:[], counts:{}, statusCounts:{}, leads:[], keys:null, tab:"ready", busy:{}};
 const $ = id => document.getElementById(id);
+const safeUrl = u => { try { const x = new URL(String(u||"")); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+const link = (u, label) => { const h = safeUrl(u); return h ? `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label); };
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),2200); };
 const ago = d => { if(!d) return "noch nie"; const s=(Date.now()-new Date(d))/1000; if(s<60) return "gerade eben"; if(s<3600) return `vor ${Math.round(s/60)} Min.`; if(s<86400) return `vor ${Math.round(s/3600)} Std.`; return new Date(d).toLocaleDateString("de-DE"); };
@@ -292,7 +294,7 @@ async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){ $("loginView").classList.remove("hidden"); $("app").classList.add("hidden"); return; }
   const { data: ok, error } = await sb.rpc("lead_claim_admin");
-  if(error || !ok){ $("loginView").classList.remove("hidden"); $("loginErr").textContent = "Dieses Konto hat keinen Zugriff auf die Lead-Agenten."; await sb.auth.signOut(); return; }
+  if(error || !ok){ $("loginView").classList.remove("hidden"); $("loginErr").textContent = "Angemeldet, aber dieses Konto ist noch nicht freigeschaltet. Sag Claude Bescheid, dann wird es freigeschaltet – danach einfach neu laden."; await sb.auth.signOut(); return; }
   $("loginView").classList.add("hidden"); $("app").classList.remove("hidden");
   await refresh(true);
   setInterval(()=>refresh(false), 10000);
@@ -306,7 +308,7 @@ $("loginForm").addEventListener("submit", async e => {
 $("signupBtn").addEventListener("click", async () => {
   $("loginErr").textContent = "";
   const email = $("email").value.trim(), password = $("pw").value;
-  if(!email || password.length < 8){ $("loginErr").textContent = "Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben."; return; }
+  if(!email || password.length < 12){ $("loginErr").textContent = "Bitte E-Mail und ein Passwort mit mindestens 12 Zeichen eingeben (nicht dasselbe wie woanders)."; return; }
   const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin + location.pathname } });
   if(error){ $("loginErr").textContent = "Konto anlegen fehlgeschlagen: " + error.message; return; }
   if(data.session) return boot();
@@ -432,7 +434,7 @@ async function renderReady(){
 
 function socialLinks(l){
   const p = (l.social?.platforms||[]).filter(x=>x.url);
-  return p.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(" · ");
+  return p.map(x=>link(x.url, x.name)).join(" · ");
 }
 
 function leadCard(l){
@@ -446,7 +448,7 @@ function leadCard(l){
         <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"unbekannt")}${l.contact_role?` <span class="muted">(${esc(l.contact_role)})</span>`:""}</dd>
         <dt>E-Mail</dt><dd>${l.contact_email?`${esc(l.contact_email)} <button class="small" style="min-height:30px;padding:2px 8px" data-copy="${esc(l.contact_email)}">Kopieren</button>`:"–"}</dd>
         <dt>Telefon</dt><dd>${esc(l.contact_phone||l.telefon||"–")}</dd>
-        <dt>Links</dt><dd>${l.website?`<a href="${esc(l.website)}" target="_blank" rel="noopener">Webseite</a>`:""}${l.maps_url?` · <a href="${esc(l.maps_url)}" target="_blank" rel="noopener">Google Maps</a>`:""}${socialLinks(l)?" · "+socialLinks(l):""}</dd>
+        <dt>Links</dt><dd>${l.website?link(l.website,"Webseite"):""}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}${socialLinks(l)?" · "+socialLinks(l):""}</dd>
       </dl>
       ${(l.hooks||[]).length?`<ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
     </div>
@@ -551,7 +553,7 @@ async function openLead(id){
   if(!l) return;
   $("dTitle").textContent = l.name;
   $("dSub").textContent = `${l.branche||""} · ${l.adresse||l.stadt||""}`;
-  const plats = (l.social?.platforms||[]).map(p=>`<tr><td>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:esc(p.name)}</td><td>${p.follower??"?"}</td><td>${esc(p.letzter_beitrag??"?")}</td><td>${p.nutzt_video?"ja":"nein"}</td></tr>`).join("");
+  const plats = (l.social?.platforms||[]).map(p=>`<tr><td>${link(p.url, p.name)}</td><td>${p.follower??"?"}</td><td>${esc(p.letzter_beitrag??"?")}</td><td>${p.nutzt_video?"ja":"nein"}</td></tr>`).join("");
   $("dBody").innerHTML = `
     <div class="grid2">
       <div><label for="dStatus">Status</label><select id="dStatus">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===l.status?"selected":""}>${esc(v.l)}</option>`).join("")}</select></div>
@@ -563,7 +565,7 @@ async function openLead(id){
       <dt>E-Mail</dt><dd>${esc(l.contact_email||"–")}</dd>
       <dt>Telefon</dt><dd>${esc(l.contact_phone||l.telefon||"–")}</dd>
       <dt>Quelle</dt><dd>${esc(l.contact_source||"–")}</dd>
-      <dt>Links</dt><dd>${l.website?`<a href="${esc(l.website)}" target="_blank" rel="noopener">Webseite</a>`:"–"}${l.maps_url?` · <a href="${esc(l.maps_url)}" target="_blank" rel="noopener">Google Maps</a>`:""}</dd>
+      <dt>Links</dt><dd>${l.website?link(l.website,"Webseite"):"–"}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}</dd>
       ${l.last_error?`<dt>Letzter Fehler</dt><dd style="color:var(--claret)">${esc(l.last_error)}</dd>`:""}
     </dl>
     ${plats?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Profil</th><th>Follower</th><th>Letzter Beitrag</th><th>Video</th></tr></thead><tbody>${plats}</tbody></table></div>`:""}
