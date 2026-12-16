@@ -46,7 +46,7 @@ nav.menu{display:flex;gap:2px;overflow-x:auto;order:3;flex:1 1 100%;scrollbar-wi
 nav.menu button{flex:none;border:0;border-radius:0;background:none;color:var(--barmute);border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap;min-height:44px}
 nav.menu button.on{color:var(--barink);border-bottom-color:var(--claret)}
 nav.menu .badge{background:var(--claret);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;line-height:18px;min-width:18px;text-align:center}
-@media(min-width:900px){nav.menu{order:0;flex:1 1 auto}.top .wrap{flex-wrap:nowrap}}
+@media(min-width:1100px){nav.menu{order:0;flex:1 1 auto}nav.menu button{font-size:15px;padding-inline:9px}.top .wrap{flex-wrap:nowrap;column-gap:12px}.top .actions button{font-size:14px;padding-inline:10px}}
 @media(max-width:600px){.top #sysPill{display:none}.brand{font-size:16px}.top .actions button{font-size:14px;padding:5px 10px;min-height:34px}nav.menu button{padding:8px 11px}}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;background:#16353a;color:#3fb3bd;white-space:nowrap}
 .pill.work{background:#3a2a12;color:#f0a04b}.pill.off{background:#3d1a26;color:#e45a87}
@@ -172,10 +172,58 @@ dialog .head{background:var(--bar);color:var(--barink);padding:18px 20px;display
 dialog .head button{background:transparent;color:inherit;border-color:transparent;font-size:22px;padding:0 8px}
 dialog .body{padding:4px 20px 20px}
 .login{max-width:400px;margin:12vh auto;padding:0 20px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.show{opacity:1}
+.toast{display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;pointer-events:auto}
+.toast button{background:transparent;color:inherit;border-color:currentColor;min-height:32px;padding:3px 10px;flex:none}
+
+/* Verkauf */
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.nums div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.nums dt{font-size:14px;color:var(--mute)}.nums dd{margin:2px 0 0;font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.nums dd small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+@media(max-width:860px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums div:last-child{grid-column:1/-1}}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px}
+.col.over,.lost.over{outline:3px dashed var(--teal);outline-offset:-3px}
+.col>h2{font-size:15px;display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.col>h2 span{color:var(--mute);font-weight:600}
+.col>.sum{font-size:13px;color:var(--mute);margin:0 0 4px}
+.kcard{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+.kcard[draggable=true]{cursor:grab}
+.kcard h3{font-size:15px;overflow-wrap:anywhere}.kcard p{margin:4px 0 0;overflow-wrap:anywhere}
+.kcard h3 button{all:unset;cursor:pointer;font-weight:800}.kcard h3 button:hover{text-decoration:underline}.kcard h3 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:4px}
+.kcard .sm{margin-top:8px;width:100%;justify-content:center}
+.late,.alarm{color:var(--claret);font-weight:600}
+.lost{margin-top:14px;border-radius:12px}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.col{min-height:0}}
+
+/* Auswahl für Briefe */
+.bulk{position:sticky;top:58px;z-index:3;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 16px}
+.bulk .n{margin-right:auto;font-weight:600}
+.check{display:inline-flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-size:15px;cursor:pointer;min-height:40px}
+.check input{width:20px;height:20px;accent-color:var(--teal);flex:none;padding:0}
+@media(max-width:1099px){.bulk{top:106px}}
+.filters.f3{grid-template-columns:minmax(0,1fr) 12em 12em 12em}
+@media(max-width:900px){.filters.f3{grid-template-columns:repeat(2,minmax(0,1fr))}.filters.f3 input,.filters.f3 select:last-child{grid-column:1/-1}}
+
+/* Firmen-Fenster */
+dialog .body section{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+dialog .body section>h3{margin-bottom:2px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:34px;padding:4px 11px;font-size:14px;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#10201f)}
+.savebar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:22px -20px -20px;padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:2}
+.savebar .small{margin-right:auto}
+.tl{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.tl time{color:var(--mute)}.tl p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){.tl li{grid-template-columns:minmax(0,1fr) auto}.tl time{grid-column:1/-1}}
+.stop{background:var(--claretbg);color:var(--claret);border-radius:12px;padding:14px 16px;margin-top:16px;font-weight:600}
+button.link{all:unset;cursor:pointer;color:var(--teal);text-decoration:underline;font-size:14px}
+button.link:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:9.6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.6em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -187,7 +235,7 @@ dialog .body{padding:4px 20px 20px}
   <form id="loginForm">
     <label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required>
     <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>
-    <p class="row" style="margin-top:16px"><button class="pri" type="submit">Anmelden</button><button type="button" id="signupBtn">Konto anlegen</button></p>
+    <p class="row" style="margin-top:16px"><button class="pri" type="submit">Anmelden</button></p>
     <p id="loginErr" class="small" style="color:var(--claret)"></p>
   </form>
 </div>
@@ -198,9 +246,10 @@ dialog .body{padding:4px 20px 20px}
       <div class="brand">Lead-Agenten</div>
       <nav class="menu" id="tabs" aria-label="Menü">
         <button data-t="ov" class="on">Übersicht</button>
-        <button data-t="find">Suchen</button>
         <button data-t="ready">Nachrichten <span class="badge hidden" id="readyBadge">0</span></button>
+        <button data-t="sales">Verkauf</button>
         <button data-t="all">Alle Firmen</button>
+        <button data-t="find">Suchen</button>
         <button data-t="black">Sperrliste</button>
         <button data-t="settings">Einstellungen</button>
       </nav>
@@ -246,14 +295,14 @@ dialog .body{padding:4px 20px 20px}
 
     <!-- ===== Nachrichten ===== -->
     <section id="t-find" class="hidden">
-      <div class="page-head"><h1>Suchen</h1><p class="muted">Selbst gezielt Firmen suchen – oder deine Zielgruppe festlegen.</p></div>
+      <div class="page-head"><h1>Suchen</h1><p class="muted">Selbst gezielt Firmen suchen oder deine Zielgruppe festlegen.</p></div>
 
       <div class="box" style="margin-top:0">
         <h2>Selbst suchen</h2>
         <p>Eine Branche, einen Ort oder auch eine einzelne Firma eingeben. Du siehst die Treffer zuerst und entscheidest, welche ins System kommen.</p>
         <form id="findForm">
           <div class="grid4">
-            <div><label for="f_was">Was suchst du?</label><input id="f_was" placeholder="z. B. Friseur, Café oder „Bäckerei Hansen“" required></div>
+            <div><label for="f_was">Was suchst du?</label><input id="f_was" placeholder="z. B. Autohaus, Zahnarzt oder „Küchen Hansen“" required></div>
             <div><label for="f_wo">Wo?</label><input id="f_wo" placeholder="z. B. Flensburg"></div>
             <div><label for="f_anz">Wie viele Treffer?</label><select id="f_anz"><option>10</option><option selected>20</option><option>40</option><option>60</option></select></div>
           </div>
@@ -280,19 +329,32 @@ dialog .body{padding:4px 20px 20px}
     </section>
 
     <section id="t-ready" class="hidden">
-      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Nachrichten zum Kopieren. Du kannst den Text vorher ändern. Hier wird nichts automatisch verschickt. Erst nachdem du selbst gesendet hast, auf „Ich habe sie verschickt“ klicken.</p></div>
+      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Mails und Briefe. Hier wird nichts automatisch verschickt. Erst wenn du selbst gesendet hast, auf „Mail verschickt“ oder „Brief verschickt“ klicken.</p></div>
+      <div class="filters"><input id="rq" type="search" placeholder="Suchen: Name, Stadt …" aria-label="Nachrichten durchsuchen"><select id="rb" aria-label="Branche"><option value="">Alle Branchen</option></select></div>
+      <div class="bulk" id="bulk"><label class="check"><input type="checkbox" id="selAll"> Alle auswählen</label><span class="n small" id="selN"></span><button class="sm" id="bulkPdf">Briefe als PDF</button><button class="sm" id="bulkSent">Briefe verschickt</button></div>
       <div id="readyList"></div>
+    </section>
+
+    <!-- ===== Verkauf ===== -->
+    <section id="t-sales" class="hidden">
+      <div class="page-head"><h1>Verkauf</h1><p class="muted">Alle Firmen, die du angeschrieben hast. Zieh eine Karte weiter oder klick auf den Namen.</p></div>
+      <dl class="nums" id="nums"></dl>
+      <div class="board" id="board"></div>
+      <details class="adv lost" id="lost" data-col="verloren"><summary>Kein Interesse (<span id="lostN">0</span>)</summary><div id="lostList"></div></details>
+      <details class="adv"><summary>Welche Branche antwortet am besten?</summary><div class="scroll"><table class="stack"><thead><tr><th>Branche</th><th>Angeschrieben</th><th>Antworten</th><th>Kunden</th></tr></thead><tbody id="brBody"></tbody></table></div></details>
     </section>
 
     <!-- ===== Alle Firmen ===== -->
     <section id="t-all" class="hidden">
-      <div class="page-head"><h1>Alle Firmen</h1><p class="muted">Alles, was das System gefunden hat. Auf eine Zeile klicken für Details.</p></div>
-      <div class="filters">
-        <input id="q" type="search" placeholder="Suchen: Name, Stadt, Branche …">
-        <select id="fStatus"><option value="">Alle</option></select>
+      <div class="page-head row"><div style="margin-right:auto"><h1>Alle Firmen</h1><p class="muted">Auf eine Zeile klicken für Details.</p></div><button class="pri" id="neuBtn">Firma anlegen</button><button id="csvBtn">Als Tabelle speichern</button></div>
+      <div class="filters f3">
+        <input id="q" type="search" placeholder="Suchen: Name, Ort, Ansprechpartner, Mail …" aria-label="Firmen durchsuchen">
+        <select id="fStatus" aria-label="Stand"><option value="">Jeder Stand</option></select>
+        <select id="fBranche" aria-label="Branche"><option value="">Alle Branchen</option></select>
+        <select id="fSort" aria-label="Sortierung"><option value="neu">Zuletzt geändert</option><option value="name">Name A bis Z</option><option value="next">Nächster Schritt</option><option value="wert">Höchster Wert</option></select>
       </div>
       <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Firma</th><th>Stand</th><th>Google</th><th>Social Media</th><th>Ansprechpartner</th><th>Ort</th></tr></thead><tbody id="allBody"></tbody></table></div>
-      <p class="small muted" id="allCount"></p>
+      <p class="row" style="margin-top:12px"><span class="small muted" id="allCount"></span><button class="sm hidden" id="moreBtn">Mehr anzeigen</button></p>
     </section>
 
     <!-- ===== Sperrliste ===== -->
@@ -339,7 +401,7 @@ dialog .body{padding:4px 20px 20px}
           <h3 style="margin-top:22px">Helfer einzeln an/aus</h3>
           <div id="agentToggles"></div>
           <h3 style="margin-top:22px">Suchfortschritt</h3>
-          <p class="small muted">Jede Kombination aus Branche und Stadt wird nacheinander durchsucht (bis zu 4 Seiten à 50 Firmen).</p>
+          <p class="small muted">Jede Kombination aus Branche und Stadt wird nacheinander durchsucht (bis zu 4 Seiten mit je 50 Firmen).</p>
           <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Suche</th><th>Seiten</th><th>Neue Firmen</th><th>Stand</th><th></th></tr></thead><tbody id="searchBody"></tbody></table></div>
         </details>
 
@@ -350,10 +412,23 @@ dialog .body{padding:4px 20px 20px}
   </main>
 </div>
 
-<dialog id="dlg"><div class="head"><div><h2 id="dTitle"></h2><div id="dSub" class="small"></div></div><button id="dClose" aria-label="Schließen">×</button></div><div class="body" id="dBody"></div></dialog>
-<div id="toast" class="toast"></div>
+<dialog id="dlg"><div class="head"><div><h2 id="dTitle"></h2><div id="dSub" class="small"></div></div><button id="dClose" aria-label="Schließen">×</button></div><form class="body" id="dBody" novalidate></form></dialog>
+<dialog id="dlgNeu" aria-labelledby="nT"><div class="head"><h2 id="nT">Firma anlegen</h2><button type="button" id="nClose" aria-label="Schließen">×</button></div>
+<form class="body" id="neuForm">
+  <label for="n_name">Firma</label><input id="n_name" required maxlength="200">
+  <div class="grid2">
+    <div><label for="n_person">Ansprechpartner</label><input id="n_person"></div><div><label for="n_tel">Telefon</label><input id="n_tel" type="tel"></div>
+    <div><label for="n_mail">E-Mail</label><input id="n_mail" type="email"></div><div><label for="n_web">Webseite</label><input id="n_web" inputmode="url" placeholder="firma.de"></div>
+    <div><label for="n_branche">Branche</label><input id="n_branche" list="brList"></div><div><label for="n_ort">Ort</label><input id="n_ort"></div>
+  </div>
+  <label for="n_status">Wo steht ihr gerade?</label><select id="n_status"><option value="gespraech">Im Gespräch</option><option value="antwort">Hat sich gemeldet</option><option value="kontaktiert">Schon angeschrieben</option><option value="angebot">Angebot raus</option><option value="gewonnen">Schon Kunde</option><option value="neu">Noch nichts, Claude soll sie prüfen</option></select>
+  <label for="n_notiz">Notiz</label><textarea id="n_notiz" rows="2"></textarea>
+  <datalist id="brList"></datalist>
+  <p class="row" style="margin-top:16px"><button class="pri" type="submit">Anlegen</button></p>
+</form></dialog>
+<div id="toast" class="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" integrity="sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2" crossorigin="anonymous"></script>
 <script>
 {
 const URL_ = "https://pxulqiruwgtfnwgjewwl.supabase.co";
@@ -363,7 +438,7 @@ const sb = supabase.createClient(URL_, KEY);
 const ST = {
   neu:{l:"Gefunden",c:"var(--mute)"}, qualifiziert:{l:"Passt",c:"var(--teal)"}, aussortiert:{l:"Passt nicht",c:"var(--mute)"},
   kontakt:{l:"Kontakt gefunden",c:"var(--teal)"}, bereit:{l:"Nachricht fertig",c:"var(--claret)"}, kontaktiert:{l:"Angeschrieben",c:"var(--ink)"},
-  antwort:{l:"Hat geantwortet",c:"var(--ok)"}, gewonnen:{l:"Kunde 🎉",c:"var(--ok)"}, verloren:{l:"Kein Interesse",c:"var(--mute)"}, fehler:{l:"Fehler",c:"var(--claret)"}, gesperrt:{l:"Gesperrt",c:"var(--claret)"}
+  antwort:{l:"Hat geantwortet",c:"var(--ok)"}, gespraech:{l:"Im Gespräch",c:"var(--teal)"}, angebot:{l:"Angebot raus",c:"var(--warn)"}, gewonnen:{l:"Kunde",c:"var(--ok)"}, verloren:{l:"Kein Interesse",c:"var(--mute)"}, fehler:{l:"Fehler",c:"var(--claret)"}, gesperrt:{l:"Gesperrt",c:"var(--claret)"}
 };
 const AG = {
   scout:{n:"Firmen finden", d:"Sucht kostenlos auf der Karte (OpenStreetMap) nach Firmen in deinen Städten und Branchen."},
@@ -373,14 +448,22 @@ const AG = {
 };
 const agName = k => AG[k]?.n || k;
 
-let S = {settings:null, agents:[], counts:{}, statusCounts:{}, leads:[], keys:null, tab:"ov", busy:{}};
+let S = {settings:null, agents:[], z:{status:{}}, statusCounts:{}, leads:[], tab:"ov", busy:{}, sel:new Set(), sig:"", allN:100};
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => { try { const x = new URL(String(u||"")); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
 const link = (u, label) => { const h = safeUrl(u); return h ? `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label); };
-const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),2400); };
+const toast = (t, undo) => {
+  const e = $("toast"); ($("dlg").open ? $("dlg") : document.body).append(e); // sonst liegt der Hinweis hinter dem Fenster
+  e.replaceChildren(t); clearTimeout(toast.t);
+  if(undo){ const b = document.createElement("button"); b.textContent = "Rückgängig"; b.onclick = () => { e.classList.remove("show"); undo(); }; e.append(b); }
+  e.classList.add("show"); toast.t = setTimeout(()=>e.classList.remove("show"), undo ? 8000 : 3200);
+};
 const ago = d => { if(!d) return "noch nie"; const s=(Date.now()-new Date(d))/1000; if(s<60) return "gerade eben"; if(s<3600) return `vor ${Math.round(s/60)} Min.`; if(s<86400) return `vor ${Math.round(s/3600)} Std.`; return new Date(d).toLocaleDateString("de-DE"); };
-const money = n => `${Number(n||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} $`;
+const euro = n => `${Number(n||0).toLocaleString("de-DE")} €`;
+const telHref = t => "tel:"+String(t||"").replace(/\(0\)/g,"").replace(/[^\d+]/g,"");
+const inTagen = (n, werktag) => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); if(werktag) while([0,6].includes(d.getDay())) d.setDate(d.getDate()+1); return tagOf(d); };
+const tageSeit = d => Math.floor((new Date(heute()+"T12:00") - new Date(tagOf(d)+"T12:00"))/864e5);
 const stars = l => l.reviews!=null ? `${l.rating?`★ ${String(l.rating).replace(".",",")} · `:""}${l.reviews} Bewertungen` : "prüft Claude";
 const scoreTag = s => s==null ? "–" : `<span class="score ${s>30?"hi":""}">${s<=15?"kaum aktiv":s<=30?"wenig aktiv":s<=50?"teils aktiv":"aktiv"} · ${s}/100</span>`;
 const ANT = { schon:"hat sich schon mit Social Media beschäftigt", kein_thema:"Social Media war bisher kein Thema" };
@@ -402,9 +485,10 @@ async function boot(){
   if(!session){ $("loginView").classList.remove("hidden"); $("app").classList.add("hidden"); return; }
   const { data: ok, error } = await sb.rpc("lead_claim_admin");
   if(error || !ok){ $("loginView").classList.remove("hidden"); $("loginErr").textContent = "Angemeldet, aber dieses Konto ist noch nicht freigeschaltet."; await sb.auth.signOut(); return; }
-  $("loginView").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("loginErr").textContent = ""; $("pw").value = ""; $("loginView").classList.add("hidden"); $("app").classList.remove("hidden");
   await refresh(true); playIntro();
-  setInterval(()=>refresh(false), 10000);
+  clearInterval(boot.t); boot.t = setInterval(()=>refresh(false), 30000);
+  if(TABS.includes(location.hash.slice(1))) goTab(location.hash.slice(1));
 }
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault(); $("loginErr").textContent = "";
@@ -412,33 +496,28 @@ $("loginForm").addEventListener("submit", async e => {
   if(error){ $("loginErr").textContent = "Anmeldung fehlgeschlagen: " + error.message; return; }
   boot();
 });
-$("signupBtn").addEventListener("click", async () => {
-  $("loginErr").textContent = "";
-  const email = $("email").value.trim(), password = $("pw").value;
-  if(!email || password.length < 12){ $("loginErr").textContent = "Bitte E-Mail und ein Passwort mit mindestens 12 Zeichen eingeben."; return; }
-  const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin + location.pathname } });
-  if(error){ $("loginErr").textContent = "Konto anlegen fehlgeschlagen: " + error.message; return; }
-  if(data.session) return boot();
-  $("loginErr").style.color = "var(--teal)";
-  $("loginErr").textContent = "Fast fertig: Bestätige den Link in der E-Mail. Kommt danach eine Fehlerseite, ist das egal – dann hier anmelden.";
-});
 $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
 // ---------- Daten ----------
 async function refresh(full){
-  const [st, ag, cnt, sc] = await Promise.all([
-    sb.from("lead_settings").select("data").eq("id",1).single(),
+  if(document.hidden && !full) return;
+  const [st, ag, zs] = await Promise.all([
+    sb.from("lead_settings").select("data").eq("id",1).maybeSingle(),
     sb.from("lead_agents").select("*").order("sort"),
-    sb.rpc("lead_counts_today"),
-    sb.from("lead_leads").select("status"),
+    sb.rpc("lead_stats"),
   ]);
-  if(st.error){ toast("Fehler beim Laden: " + st.error.message); return; }
-  S.settings = st.data.data; S.agents = ag.data||[]; S.counts = cnt.data||{};
-  S.statusCounts = {}; for(const r of sc.data||[]) S.statusCounts[r.status]=(S.statusCounts[r.status]||0)+1;
+  if(st.error || zs.error || !st.data){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session) return location.reload();          // Anmeldung abgelaufen
+    if(!S.weg) toast("Keine Verbindung. Ich versuche es gleich nochmal."); S.weg = true; return;
+  }
+  S.weg = false; S.settings = st.data.data; S.agents = ag.data||[]; S.z = zs.data; S.statusCounts = zs.data.status||{};
   if(full) fillSettings();
   renderHeader(); renderSetup(); renderPipe();
-  if(S.tab!=="settings") await loadTab();
+  const sig = [S.tab, heute(), S.z.stand, ...S.agents.map(a=>a.last_run_at)].join("|");
+  if(S.tab!=="settings" && (full || sig!==S.sig)){ S.sig = sig; await loadTab(); } // nur neu zeichnen, wenn sich etwas geändert hat
 }
+document.addEventListener("visibilitychange", () => { if(!document.hidden && S.settings) refresh(false); });
 
 // Arbeitet gerade jemand? Nur dann laufen die Punkte dauerhaft.
 function working(){
@@ -472,8 +551,8 @@ function countTo(el, to){
 function renderPipe(){
   const c = S.statusCounts, w = working(), n = k => c[k]||0;
   const total = Object.values(c).reduce((a,b)=>a+b,0);
-  const sent = n("kontaktiert")+n("antwort")+n("gewonnen")+n("verloren");
-  const mails = n("bereit")+sent, fit = n("qualifiziert")+n("kontakt")+mails;
+  const sent = S.z.raus||0, antw = S.z.antworten||0;
+  const mails = S.z.texte||0, fit = total-n("neu")-n("aussortiert")-n("gesperrt")-n("fehler");
   const open = n("neu"), done = total-open, ready = n("bereit");
   const put = (k, num, text, run) => {
     const e = document.querySelector(`[data-st="${k}"]`);
@@ -483,7 +562,7 @@ function renderPipe(){
   put("check", done, w.check ? "Claude prüft gerade" : "Budget, Bewertungen und Social Media", w.check);
   put("fit", fit, "Geld da, kaum Social Media", w.check);
   put("mail", mails, ready ? `${ready} ${ready===1?"wartet":"warten"} auf dich` : "Keine wartet auf dich", false);
-  put("you", sent, n("antwort")+n("gewonnen") ? `${n("antwort")+n("gewonnen")} haben geantwortet` : "Du entscheidest, was rausgeht", false);
+  put("you", sent, antw ? `${antw} ${antw===1?"hat":"haben"} geantwortet` : "Du entscheidest, was rausgeht", false);
   $("nowTitle").textContent = ready ? `${ready} ${ready===1?"Mail wartet":"Mails warten"} auf dich` : w.find ? "Neue Firmen werden gesucht" : w.check ? "Firmen werden geprüft" : "Gerade ist nichts zu tun";
   $("nowSub").textContent = ready ? "Lies sie durch und verschick sie selbst, wenn sie dir gefällt." : open ? `${open} Firmen sind gefunden und warten auf die Prüfung.` : "Such neue Firmen oder gib Claude Bescheid.";
   $("goReady").classList.toggle("hidden", !ready); $("goFind").classList.toggle("pri", !ready);
@@ -496,10 +575,12 @@ $("goReady").addEventListener("click", ()=>showTab("ready"));
 $("goFind").addEventListener("click", ()=>showTab("find"));
 
 // ---------- Menü ----------
-const TABS = ["ov","find","ready","all","black","settings"];
-function showTab(t){
+const TABS = ["ov","ready","sales","all","find","black","settings"];
+function showTab(t){ if(location.hash.slice(1)===t) goTab(t); else location.hash = t; }   // so geht auch der Zurück-Knopf
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1)||"ov"; if(S.settings && TABS.includes(t) && t!==S.tab) goTab(t); });
+function goTab(t){
   S.tab = t;
-  for(const x of $("tabs").children) x.classList.toggle("on", x.dataset.t===t);
+  for(const x of $("tabs").children) { x.classList.toggle("on", x.dataset.t===t); if(x.dataset.t===t) $("tabs").scrollTo({left:x.offsetLeft-$("tabs").offsetLeft-60}); }
   for(const k of TABS) $("t-"+k).classList.toggle("hidden", k!==t);
   window.scrollTo({top:0});
   if(t==="ov") playIntro();
@@ -510,6 +591,7 @@ $("tabs").addEventListener("click", e => { const b = e.target.closest("button[da
 async function loadTab(){
   if(S.tab==="ov") return Promise.all([renderDue(), renderLog()]);
   if(S.tab==="ready") return renderReady();
+  if(S.tab==="sales") return renderSales();
   if(S.tab==="all") return renderAll();
   if(S.tab==="black") return renderBlack();
 }
@@ -518,25 +600,91 @@ const BL_T = {email:"E-Mail",domain:"Domain",firma:"Firma",stichwort:"Stichwort"
 async function renderBlack(){
   if(document.activeElement?.closest?.("#t-black input")) return;
   const q = $("blQ").value.trim().toLowerCase(), f = $("blF").value;
-  const { data } = await sb.from("lead_blacklist").select("*").order("created_at",{ascending:false});
+  const { data, error } = await sb.from("lead_blacklist").select("*").order("created_at",{ascending:false});
+  if(error) return;
   const rows = (data||[]).filter(b => (!f || b.typ===f) && (!q || (b.wert+" "+(b.grund||"")).toLowerCase().includes(q)));
-  $("blBody").innerHTML = rows.map(b => `<tr><td>${esc(BL_T[b.typ])}</td><td><strong>${esc(b.wert)}</strong></td><td class="small">${esc(b.grund||"")}</td><td class="small">${new Date(b.created_at).toLocaleDateString("de-DE")}</td><td><button class="sm danger" data-unbl="${b.id}">Entfernen</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Keine Einträge.</td></tr>`;
+  $("blBody").innerHTML = rows.map(b => `<tr><td>${esc(BL_T[b.typ])}</td><td><strong>${esc(b.wert)}</strong></td><td class="small">${esc(b.grund||"")}</td><td class="small">${new Date(b.created_at).toLocaleDateString("de-DE")}</td><td><button class="sm danger" data-unbl="${b.id}" data-w="${esc(b.wert)}" data-g="${esc(b.grund||"")}">Entfernen</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Keine Einträge.</td></tr>`;
 }
 $("blForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const { error } = await sb.from("lead_blacklist").insert({ typ:$("blTyp").value, wert:$("blWert").value, grund:$("blGrund").value.trim()||null });
+  const typ = $("blTyp").value, wert = $("blWert").value.trim();
+  if(wert.length < 3) return toast("Bitte mindestens 3 Zeichen, sonst sperrst du zu viel");
+  const { data:mit } = await sb.rpc("lead_sperr_vorschau", { p_typ:typ, p_wert:wert });
+  if(mit?.length && !confirm(`Damit ${mit.length===1?"wird diese Firma":"werden diese Firmen"} gesperrt:\n\n${mit.slice(0,12).map(x=>x.name).join("\n")}${mit.length>12?`\nund ${mit.length-12} weitere`:""}\n\nWirklich sperren?`)) return;
+  const { error } = await sb.from("lead_blacklist").insert({ typ, wert, grund:$("blGrund").value.trim()||null });
   if(error) return toast(error.code==="23505" ? "Steht schon auf der Sperrliste" : "Fehler: "+error.message);
-  $("blWert").value=""; $("blGrund").value=""; toast("Gesperrt"); renderBlack(); refresh(false);
+  $("blWert").value=""; $("blGrund").value=""; $("blWert").blur(); $("blGrund").blur(); toast("Gesperrt"); renderBlack(); refresh(false);
 });
+async function entsperren(id, wert, grund){
+  const ernst = /abmeld|abmahn|werbung/i.test(grund||"");
+  if(!confirm(`${ernst?"Achtung: "+grund+".\nDiese Firma darfst du nicht mehr anschreiben.\n\n":""}„${wert}“ wirklich von der Sperrliste nehmen?`)) return;
+  const { error } = await sb.from("lead_blacklist").delete().eq("id",id);
+  if(error) return toast(error.message);
+  toast("Eintrag entfernt. Die Firma selbst bleibt gesperrt, bis du ihren Stand änderst."); renderBlack();
+}
 $("blQ").addEventListener("input", renderBlack); $("blF").addEventListener("change", renderBlack);
 
 async function renderReady(){
-  if(document.activeElement?.closest?.("#t-ready textarea, #t-ready input")) return; // nicht beim Tippen neu zeichnen
-  const { data } = await sb.from("lead_leads").select("*").eq("status","bereit").order("updated_at",{ascending:false}).limit(50);
-  S.leads = data||[];
-  if(!S.leads.length){ $("readyList").innerHTML = `<div class="empty">Noch keine fertigen Nachrichten. Sobald eine geschrieben ist, erscheint sie hier – mit Kopieren-Knopf.</div>`; return; }
-  $("readyList").innerHTML = `<div class="cards">${S.leads.map(leadCard).join("")}</div>`;
+  if(document.activeElement?.closest?.("#t-ready .lead textarea, #t-ready .lead input:not([type=checkbox])")){ S.sig = ""; return; } // nicht beim Tippen neu zeichnen
+  const { data, error } = await sb.from("lead_leads").select("*").eq("status","bereit").order("name").limit(500);
+  if(error) return toast("Die Nachrichten laden gerade nicht");
+  S.leads = data; const ids = new Set(data.map(l=>l.id)); for(const id of S.sel) if(!ids.has(id)) S.sel.delete(id);
+  const alt = $("rb").value, br = [...new Set(data.map(l=>l.branche).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  $("rb").innerHTML = `<option value="">Alle Branchen</option>` + br.map(b=>`<option${b===alt?" selected":""}>${esc(b)}</option>`).join("");
+  zeigReady();
 }
+const readySicht = () => { const q = $("rq").value.trim().toLowerCase(), b = $("rb").value; return S.leads.filter(l => (!b || l.branche===b) && (!q || [l.name,l.stadt,l.contact_name].join(" ").toLowerCase().includes(q))); };
+function zeigReady(){
+  const v = readySicht();
+  $("readyList").innerHTML = !S.leads.length ? `<div class="empty">Keine fertigen Nachrichten. Sobald eine geschrieben ist, erscheint sie hier.</div>`
+    : v.length ? `<div class="cards">${v.map(leadCard).join("")}</div>` : `<div class="empty">Nichts gefunden.</div>`;
+  auswahl();
+}
+function auswahl(){
+  const v = readySicht(), n = S.sel.size, da = v.filter(l=>S.sel.has(l.id)).length;
+  $("bulk").classList.toggle("hidden", !S.leads.length);
+  $("selAll").checked = !!v.length && da===v.length; $("selAll").indeterminate = da>0 && da<v.length;
+  $("selN").textContent = n ? `${n} ausgewählt` : `${v.length} ${v.length===1?"Firma":"Firmen"}`;
+  $("bulkPdf").disabled = $("bulkSent").disabled = !n || !!S.druckt;
+}
+$("rq").addEventListener("input", ()=>zeigReady()); $("rb").addEventListener("change", ()=>zeigReady());
+$("selAll").addEventListener("change", e => { for(const l of readySicht()) e.target.checked ? S.sel.add(l.id) : S.sel.delete(l.id); zeigReady(); });
+$("readyList").addEventListener("change", e => { const c = e.target.closest("[data-sel]"); if(c){ c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); auswahl(); } });
+
+// Ausgewählte Briefe zu einer PDF zusammenlegen, damit man sie in einem Rutsch druckt
+async function ladePdfLib(){
+  if(window.PDFLib) return;
+  await new Promise((ok, no) => { const x = document.createElement("script"); x.src = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"; x.integrity = "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"; x.crossOrigin = "anonymous"; x.onload = ok; x.onerror = () => no(new Error("PDF-Werkzeug lädt nicht")); document.head.append(x); });
+}
+$("bulkPdf").addEventListener("click", async () => {
+  const L = S.leads.filter(l=>S.sel.has(l.id)), mit = L.filter(l=>l.brief_pdf), b = $("bulkPdf");
+  if(!mit.length) return toast("Für diese Firmen gibt es noch keinen Brief");
+  S.druckt = true; auswahl();
+  try{
+    await ladePdfLib();
+    const aus = await PDFLib.PDFDocument.create(); let i = 0;
+    for(const l of mit){
+      b.textContent = `${++i} von ${mit.length} …`;
+      const { data, error } = await sb.storage.from("briefe").download(l.brief_pdf);
+      if(error) throw new Error(`Der Brief für ${l.name} fehlt`);
+      const d = await PDFLib.PDFDocument.load(await data.arrayBuffer());
+      for(const s of await aus.copyPages(d, d.getPageIndices())) aus.addPage(s);
+    }
+    b.textContent = "Wird gespeichert …";
+    speichern(new Blob([await aus.save()],{type:"application/pdf"}), `Briefe ${heute()} (${mit.length}).pdf`);
+    toast(`${mit.length} ${mit.length===1?"Brief":"Briefe"} gespeichert${mit.length<L.length?`, ${L.length-mit.length} ohne Brief`:""}`);
+  }catch(e){ toast(e.message||"Das hat nicht geklappt"); }
+  finally{ S.druckt = false; b.textContent = "Briefe als PDF"; auswahl(); }
+});
+$("bulkSent").addEventListener("click", async () => {
+  const L = S.leads.filter(l=>S.sel.has(l.id)), ids = L.map(l=>l.id);
+  if(!ids.length || !confirm(`${ids.length===1?`Brief an ${L[0].name}`:`${ids.length} Briefe`} als heute verschickt eintragen?`)) return;
+  const { error } = await sb.from("lead_leads").update({ brief_am:heute(), status:"kontaktiert", contacted_at:new Date().toISOString() }).in("id",ids).eq("status","bereit");
+  if(error) return toast("Fehler: "+error.message);
+  S.sel.clear(); refresh(false);
+  toast(`${ids.length} ${ids.length===1?"Brief":"Briefe"} eingetragen`, async () => { await sb.from("lead_leads").update({ brief_am:null, status:"bereit", contacted_at:null }).in("id",ids).eq("status","kontaktiert"); refresh(false); });
+});
+function speichern(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 60000); }
 
 function socialLinks(l){
   return (l.social?.platforms||[]).filter(x=>safeUrl(x.url)).map(x=>link(x.url, x.name)).join(" · ");
@@ -545,15 +693,15 @@ function socialLinks(l){
 function leadCard(l){
   return `<article class="lead" data-id="${l.id}">
     <div>
-      <div class="small muted">${esc(l.branche)} · ${esc(l.stadt)}</div>
-      <h3 style="margin-top:4px">${esc(l.name)}</h3>
+      <label class="check"><input type="checkbox" data-sel="${l.id}" ${S.sel.has(l.id)?"checked":""} aria-label="${esc(l.name)} auswählen"><span class="small muted">${esc([l.branche,l.stadt].filter(Boolean).join(" · "))}</span></label>
+      <h3>${esc(l.name)}</h3>
       <dl class="kv">
         <dt>Google</dt><dd>${stars(l)}</dd>
         <dt>Social Media</dt><dd>${scoreTag(l.social_score)}<div class="small muted">${esc(l.social_summary)}</div></dd>
         <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"unbekannt")}${l.contact_role?` <span class="muted">(${esc(l.contact_role)})</span>`:""}</dd>
         <dt>E-Mail</dt><dd>${l.contact_email?`${esc(l.contact_email)} <button class="sm" data-copy="${esc(l.contact_email)}">Kopieren</button>`:"–"}</dd>
         <dt>Telefon</dt><dd>${esc(l.contact_phone||l.telefon||"–")}</dd>
-        <dt>Links</dt><dd>${l.website?link(l.website,"Webseite"):""}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}${socialLinks(l)?" · "+socialLinks(l):""}</dd>
+        <dt>Links</dt><dd>${[l.website&&link(l.website,"Webseite"), l.maps_url&&link(l.maps_url,"Google Maps"), socialLinks(l)].filter(Boolean).join(" · ")||"–"}</dd>
       </dl>
       ${(l.hooks||[]).length?`<div class="small" style="margin-top:10px;font-weight:600">Aufhänger fürs Gespräch</div><ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
     </div>
@@ -563,33 +711,131 @@ function leadCard(l){
       <textarea rows="7" data-f="message_email">${esc(l.message_email)}</textarea>
       <div class="row" style="margin-top:8px">
         <span class="small muted" style="margin-right:auto">Noch nicht gesendet</span>
-        <button class="pri" data-mark="kontaktiert" title="Erst klicken, nachdem du die Nachricht selbst verschickt hast">Ich habe sie verschickt</button>
+        ${l.contact_email?`<button data-mailto="1" title="Öffnet dein Mailprogramm mit dem Text. Senden musst du selbst.">In Mail öffnen</button>`:""}
         ${l.brief_pdf?`<button data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button>`:""}
-        <button data-brief="1" title="Erst klicken, nachdem du den Brief abgeschickt hast">Brief verschickt</button>
         <button data-open="${l.id}">Details</button>
-        <button class="danger" data-mark="verloren">Verwerfen</button>
+        <button class="danger" data-mark="aussortiert">Passt nicht</button>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="pri" data-mark="mail" title="Erst klicken, nachdem du die Mail selbst verschickt hast">Mail verschickt</button>
+        <button class="pri" data-mark="brief" title="Erst klicken, nachdem du den Brief abgeschickt hast">Brief verschickt</button>
       </div>
     </div>
   </article>`;
 }
 
-async function renderAll(){
-  const q = $("q").value.trim(), f = $("fStatus").value;
-  let req = sb.from("lead_leads").select("id,name,status,rating,reviews,social_score,contact_name,stadt,branche,updated_at,brief_am,next_text,next_on,next_time,landing_antwort,landing_wunsch",{count:"exact"}).order("updated_at",{ascending:false}).limit(200);
-  if(f==="brief") req = req.not("brief_am","is",null); else if(f) req = req.eq("status", f);
-  if(q){ const s = q.replace(/[%,()]/g," "); req = req.or(`name.ilike.%${s}%,stadt.ilike.%${s}%,branche.ilike.%${s}%`); }
-  const { data, count } = await req;
-  $("allBody").innerHTML = (data||[]).map(l => `<tr class="click" data-open="${l.id}"><td><strong>${esc(l.name)}</strong><div class="small muted">${esc(l.branche)}</div></td><td>${statusTag(l.status)}${l.brief_am?`<div class="small muted">Brief ${datum(l.brief_am)}</div>`:""}${antwortText(l)?`<div class="small muted">${esc(antwortText(l))}</div>`:""}${l.next_on?`<div class="small"><strong>${wann(l)}:</strong> ${esc(l.next_text||"Melden")}</div>`:""}</td><td>${stars(l)}</td><td>${scoreTag(l.social_score)}</td><td>${esc(l.contact_name||"–")}</td><td>${esc(l.stadt)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Noch keine Firmen.</td></tr>`;
-  $("allCount").textContent = count ? `${count} Firmen${count>200?" (die neuesten 200 angezeigt)":""}` : "";
+// ---------- Verkauf ----------
+const STUFEN = ["kontaktiert","antwort","gespraech","angebot","gewonnen"];
+const mz = (n, eins, viele) => `${n||0} ${n===1?eins:viele}`;
+const schritt = l => l.next_on ? `<p class="${l.next_on<heute()?"late":""}">${wann(l)}: ${esc(l.next_text||"Melden")}</p>`
+  : ["antwort","gespraech","angebot"].includes(l.status) ? `<p class="alarm">Kein nächster Schritt</p>`
+  : l.status==="kontaktiert" && l.contacted_at ? `<p class="muted">${(n=>n<1?"Heute angeschrieben":n===1?"Gestern angeschrieben":`Vor ${n} Tagen angeschrieben`)(tageSeit(l.contacted_at))}</p>` : "";
+function karte(l){
+  const w = l.status==="verloren" ? "gespraech" : STUFEN[STUFEN.indexOf(l.status)+1];
+  return `<article class="kcard" draggable="true" data-kid="${l.id}"><h3><button data-open="${l.id}">${esc(l.name)}</button></h3>
+    ${l.contact_name?`<p class="muted">${esc(l.contact_name)}</p>`:""}${ungesehen(l)?`<p class="alarm">Neu: ${esc(antwortText(l))}</p>`:""}${schritt(l)}${l.wert!=null?`<p><strong>${euro(l.wert)}</strong>${l.auftrag?` · ${esc(l.auftrag)}`:""}</p>`:""}
+    ${w?`<button class="sm" data-move="${w}">Weiter: ${ST[w].l}</button>`:""}</article>`;
 }
-$("fStatus").innerHTML += `<option value="brief">Brief verschickt</option>` + Object.entries(ST).map(([k,v])=>`<option value="${k}">${esc(v.l)}</option>`).join("");
-let qT; $("q").addEventListener("input", ()=>{ clearTimeout(qT); qT=setTimeout(renderAll,300); });
-$("fStatus").addEventListener("change", renderAll);
+async function renderSales(){
+  if(S.zieht){ S.sig = ""; return; }
+  const { data, error } = await sb.from("lead_leads").select("id,name,status,contact_name,contacted_at,next_text,next_on,next_time,wert,auftrag,landing_antwort,landing_antwort_at,landing_wunsch,landing_wunsch_at,landing_gesehen_at,updated_at")
+    .in("status",[...STUFEN,"verloren"]).order("next_on",{ascending:true,nullsFirst:false}).order("contacted_at",{ascending:true,nullsFirst:false}).limit(1000);
+  if(error) return toast("Der Verkauf lädt gerade nicht");
+  S.sales = Object.fromEntries(data.map(l=>[l.id,l]));
+  const z = S.z, quote = z.raus ? Math.round(z.antworten_raus/z.raus*100) : 0, n = k => S.statusCounts[k]||0;
+  $("nums").innerHTML = [["Angeschrieben",z.raus||0,`${mz(z.briefe,"Brief","Briefe")}, ${mz(z.mails,"Mail","Mails")}`],["Antworten",z.antworten||0,z.raus?`${quote} % antworten`:"noch nichts verschickt"],["Im Gespräch",n("gespraech"),z.ohne_schritt?`${z.ohne_schritt} ohne nächsten Schritt`:"alles geplant"],["Angebote offen",euro(z.angebot_wert),mz(n("angebot"),"Angebot","Angebote")],["Kunden",euro(z.kunden_wert),`${n("gewonnen")} gewonnen`]]
+    .map(([t,v,k])=>`<div><dt>${t}</dt><dd>${v}<small>${k}</small></dd></div>`).join("");
+  $("board").innerHTML = STUFEN.map(k => { const L = data.filter(l=>l.status===k), sum = L.reduce((a,l)=>a+(l.wert||0),0);
+    return `<section class="col" data-col="${k}"><h2>${ST[k].l} <span>${L.length}</span></h2>${sum?`<p class="sum">${euro(sum)}</p>`:""}${L.map(karte).join("")||`<p class="small muted">Noch niemand</p>`}</section>`; }).join("");
+  const weg = data.filter(l=>l.status==="verloren"); $("lostN").textContent = weg.length;
+  $("lostList").innerHTML = weg.map(karte).join("") || `<p class="small muted">Niemand</p>`;
+  $("brBody").innerHTML = (z.branchen||[]).map(b=>`<tr><td><strong>${esc(b.branche)}</strong></td><td>${b.raus}</td><td>${b.antworten} (${Math.round(b.antworten/b.raus*100)} %)</td><td>${b.kunden}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Sobald du etwas verschickt hast, siehst du hier, welche Branche sich lohnt.</td></tr>`;
+}
+async function verschieben(id, neu){
+  const l = S.sales?.[id]; if(!l || l.status===neu || !ST[neu]) return;
+  const patch = { status:neu }, vor = { status:l.status };
+  if(!l.contacted_at){ patch.contacted_at = new Date().toISOString(); vor.contacted_at = null; }
+  if(neu==="verloren"){ Object.assign(vor,{next_on:l.next_on,next_time:l.next_time,next_text:l.next_text}); Object.assign(patch,{next_on:null,next_time:null,next_text:null}); }
+  if(!await updateLead(id, patch)) return renderSales();
+  await refresh(false);
+  if((neu==="angebot"||neu==="gewonnen") && l.wert==null){ await openLead(id,"dWert"); return toast("Trag noch den Wert ein"); }
+  if(["antwort","gespraech"].includes(neu) && !l.next_on){ await openLead(id,"dNext"); return toast("Was ist der nächste Schritt?"); }
+  toast(`${l.name}: ${ST[neu].l}`, async () => { await updateLead(id, vor); refresh(false); });
+}
+$("t-sales").addEventListener("dragstart", e => { const k = e.target.closest?.("[data-kid]"); if(!k) return; S.zieht = k.dataset.kid; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", k.querySelector("h3").textContent); });
+$("t-sales").addEventListener("dragend", () => { S.zieht = null; for(const c of document.querySelectorAll(".over")) c.classList.remove("over"); });
+$("t-sales").addEventListener("dragover", e => { const c = e.target.closest?.("[data-col]"); if(!S.zieht) return; for(const x of document.querySelectorAll(".over")) if(x!==c) x.classList.remove("over"); if(c){ e.preventDefault(); c.classList.add("over"); } });
+$("t-sales").addEventListener("drop", e => { const c = e.target.closest?.("[data-col]"), id = S.zieht; if(!c || !id) return; e.preventDefault(); S.zieht = null; c.classList.remove("over"); verschieben(id, c.dataset.col); });
+
+// ---------- Alle Firmen ----------
+const ALLF = "id,name,status,rating,reviews,social_score,contact_name,stadt,branche,updated_at,brief_am,mail_am,next_text,next_on,next_time,landing_antwort,landing_wunsch,wert";
+function allAbfrage(felder){
+  const q = $("q").value.replace(/["\\%*]/g," ").trim(), f = $("fStatus").value, b = $("fBranche").value, o = $("fSort").value;
+  let req = sb.from("lead_leads").select(felder,{count:"exact"});
+  if(f==="brief") req = req.not("brief_am","is",null); else if(f==="mail") req = req.not("mail_am","is",null);
+  else if(f==="ohne") req = req.in("status",["antwort","gespraech","angebot"]).is("next_on",null); else if(f) req = req.eq("status", f);
+  if(b) req = req.eq("branche", b);
+  if(q) req = req.or(["name","stadt","branche","contact_name","contact_email","telefon","contact_phone"].map(k=>`${k}.ilike."%${q}%"`).join(","));
+  req = o==="name" ? req.order("name") : o==="next" ? req.order("next_on",{ascending:true,nullsFirst:false}) : o==="wert" ? req.order("wert",{ascending:false,nullsFirst:false}) : req.order("updated_at",{ascending:false});
+  return req.order("id");
+}
+let allNr = 0;
+async function renderAll(){
+  const nr = ++allNr, { data, count, error } = await allAbfrage(ALLF).range(0, S.allN-1);
+  if(nr!==allNr) return;                       // eine neuere Suche läuft schon
+  if(error) return toast("Die Liste lädt gerade nicht");
+  $("allBody").innerHTML = data.map(l => `<tr class="click" data-open="${l.id}"><td><strong>${esc(l.name)}</strong><div class="small muted">${esc(l.branche)}</div></td><td>${statusTag(l.status)}${l.wert!=null?` <span class="small">${euro(l.wert)}</span>`:""}${l.brief_am?`<div class="small muted">Brief ${datum(l.brief_am)}</div>`:""}${l.mail_am?`<div class="small muted">Mail ${datum(l.mail_am)}</div>`:""}${antwortText(l)?`<div class="small muted">${esc(antwortText(l))}</div>`:""}${l.next_on?`<div class="small"><strong>${wann(l)}:</strong> ${esc(l.next_text||"Melden")}</div>`:""}</td><td>${stars(l)}</td><td>${scoreTag(l.social_score)}</td><td>${esc(l.contact_name||"–")}</td><td>${esc(l.stadt)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nichts gefunden.</td></tr>`;
+  for(const tr of $("allBody").querySelectorAll("tr.click")) tr.tabIndex = 0;
+  $("allCount").textContent = count ? `${Math.min(S.allN,count)} von ${count} Firmen` : "";
+  $("moreBtn").classList.toggle("hidden", !(count>S.allN));
+  if(!S.branchen) ladeBranchen();
+}
+async function ladeBranchen(){
+  const { data } = await sb.from("lead_leads").select("branche").not("branche","is",null).order("branche").limit(1000); if(!data) return;
+  S.branchen = [...new Set(data.map(x=>x.branche))].sort((a,b)=>a.localeCompare(b,"de"));
+  const alt = $("fBranche").value, o = S.branchen.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
+  $("fBranche").innerHTML = `<option value="">Alle Branchen</option>`+o; $("fBranche").value = alt; $("brList").innerHTML = o;
+}
+$("fStatus").innerHTML += `<option value="brief">Brief verschickt</option><option value="mail">Mail verschickt</option><option value="ohne">Ohne nächsten Schritt</option>` + Object.entries(ST).map(([k,v])=>`<option value="${k}">${esc(v.l)}</option>`).join("");
+const neuFiltern = () => { S.allN = 100; renderAll(); };
+let qT; $("q").addEventListener("input", ()=>{ clearTimeout(qT); qT=setTimeout(neuFiltern,300); });
+for(const k of ["fStatus","fBranche","fSort"]) $(k).addEventListener("change", neuFiltern);
+$("moreBtn").addEventListener("click", ()=>{ S.allN += 100; renderAll(); });
+$("allBody").addEventListener("keydown", e => { if(e.key==="Enter" && e.target.dataset.open) openLead(e.target.dataset.open); });
+
+// Tabelle für Excel oder Numbers, immer mit den gerade gewählten Filtern
+$("csvBtn").addEventListener("click", async () => {
+  const F = [["name","Firma"],["status","Stand"],["branche","Branche"],["contact_name","Ansprechpartner"],["contact_email","E-Mail"],["landing_mail","Persönliche E-Mail"],["contact_phone","Telefon"],["telefon","Telefon Zentrale"],["adresse","Adresse"],["stadt","Ort"],["website","Webseite"],["brief_am","Brief am"],["mail_am","Mail am"],["wert","Wert in Euro"],["auftrag","Auftrag"],["next_on","Nächster Schritt am"],["next_text","Nächster Schritt"],["notes","Notizen"]];
+  const alle = []; for(let i=0;;i+=1000){ const { data, error } = await allAbfrage(F.map(f=>f[0]).join(",")).range(i,i+999); if(error) return toast("Das hat nicht geklappt"); alle.push(...data); if(data.length<1000) break; }
+  const z = v => { v = String(v ?? ""); if(/^[=@\t\r]|^[+-](?![\d\s(])/.test(v)) v = "'"+v; return `"${v.replace(/"/g,'""')}"`; };
+  speichern(new Blob(["\ufeff"+[F.map(f=>z(f[1])).join(";"), ...alle.map(l=>F.map(([k])=>z(k==="status"?ST[l[k]]?.l||l[k]:l[k])).join(";"))].join("\r\n")],{type:"text/csv;charset=utf-8"}), `Firmen ${heute()}.csv`);
+  toast(`${alle.length} Firmen gespeichert`);
+});
+
+// Firma von Hand anlegen, z. B. nach einer Empfehlung
+$("neuBtn").addEventListener("click", ()=>{ $("neuForm").reset(); if(!S.branchen) ladeBranchen(); $("dlgNeu").showModal(); });
+$("nClose").addEventListener("click", ()=>$("dlgNeu").close());
+const webAdresse = v => { v = v.trim(); if(!v) return null; const u = safeUrl(/^https?:\/\//i.test(v)?v:"https://"+v); return u && new URL(u).hostname.includes(".") ? u : ""; };
+$("neuForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = k => $("n_"+k).value.trim() || null, name = v("name"), web = webAdresse($("n_web").value);
+  if(!name) return; if(web==="") return alert("Die Webseite stimmt so nicht. Beispiel: firma.de");
+  const such = name.replace(/["\\%*]/g," ").trim(), host = web ? new URL(web).hostname.replace(/^www\./,"") : "";
+  const { data:da } = await sb.from("lead_leads").select("id,name,stadt,status").or(`name.ilike."%${such}%"${host?`,website.ilike."%${host}%"`:""}`).limit(3);
+  if(da?.length && !confirm(`Gibt es vielleicht schon:\n\n${da.map(x=>`${x.name}${x.stadt?", "+x.stadt:""} (${ST[x.status]?.l||x.status})`).join("\n")}\n\nTrotzdem neu anlegen?`)) return;
+  const st = $("n_status").value;
+  const { data, error } = await sb.from("lead_leads").insert({ place_id:"manuell-"+crypto.randomUUID(), name, branche:v("branche"), stadt:v("ort"), website:web, contact_name:v("person"), contact_phone:v("tel"), contact_email:v("mail"), notes:v("notiz"), status:st, contacted_at:st==="neu"?null:new Date().toISOString() }).select("id,status").single();
+  if(error) return alert("Das hat nicht geklappt: "+error.message);
+  $("dlgNeu").close(); S.branchen = null; await refresh(false);
+  if(data.status==="gesperrt") return toast("Angelegt, aber gesperrt: Die Firma steht auf der Sperrliste.");
+  if(st==="neu") return toast("Angelegt. Claude prüft sie beim nächsten Durchlauf.");
+  await openLead(data.id,"dNext"); toast("Angelegt. Was ist der nächste Schritt?");
+});
 
 // Heute dran: fällige Schritte und neue Antworten von der Seite aus dem Brief
 async function renderDue(){
   const { data, error } = await sb.from("lead_leads").select("id,name,stadt,telefon,contact_name,contact_phone,notes,next_text,next_on,next_time,landing_antwort,landing_antwort_at,landing_wunsch,landing_wunsch_at,landing_gesehen_at")
-    .not("status","in","(gesperrt,aussortiert,verloren)").or("next_on.not.is.null,landing_antwort_at.not.is.null,landing_wunsch_at.not.is.null");
+    .not("status","in","(gesperrt,aussortiert)").or("next_on.not.is.null,landing_antwort_at.not.is.null,landing_wunsch_at.not.is.null");
   if(error) return;
   const h = heute(), key = l => (l.next_on||"9")+(l.next_time||"99");
   const due = data.filter(l => (l.next_on && l.next_on<=h) || ungesehen(l)).sort((a,b)=>key(a).localeCompare(key(b)));
@@ -600,19 +846,28 @@ async function renderDue(){
     const faellig = l.next_on && l.next_on<=h, tel = l.contact_phone||l.telefon;
     return `<li><time class="${faellig && l.next_on<h?"late":""}">${l.next_on?wann(l):"Neue Antwort"}</time>
       <div><h3>${esc(l.name)}</h3><p class="small">${l.next_on?esc(l.next_text||"Melden"):""}${antwortText(l)?`${l.next_on?"<br>":""}<span class="muted">Antwort auf den Brief: ${esc(antwortText(l))}</span>`:""}</p>
-      ${faellig && tel?`<p class="small muted">${esc([l.contact_name,tel].filter(Boolean).join(", "))}</p>`:""}</div>
-      <div class="row"><button class="sm" data-open="${l.id}">Öffnen</button><button class="sm pri" data-done="${l.id}">${faellig?"Erledigt":"Gesehen"}</button></div></li>`; }).join("")}</ul>`
+      ${faellig && tel?`<p class="small muted">${esc(l.contact_name||"")}${l.contact_name?", ":""}<a href="${esc(telHref(tel))}">${esc(tel)}</a></p>`:""}</div>
+      <div class="row"><button class="sm" data-open="${l.id}">Öffnen</button>${faellig?`<button class="sm" data-morgen="${l.id}">Auf morgen</button>`:""}<button class="sm pri" data-done="${l.id}">${faellig?"Erledigt":"Gesehen"}</button></div></li>`; }).join("")}</ul>`
     : `<p class="muted">Heute ist nichts dran.</p>`)
-    + (soon.length ? `<p class="soon">Als Nächstes: ${soon.slice(0,3).map(l=>`${wann(l)} ${esc(l.name)}`).join(" · ")}${soon.length>3?` und ${soon.length-3} weitere`:""}</p>` : "");
+    + (soon.length ? `<p class="soon">Als Nächstes: ${soon.slice(0,3).map(l=>`${wann(l)} ${esc(l.name)}`).join(" · ")}${soon.length>3?` und ${soon.length-3} weitere`:""}</p>` : "")
+    + (S.z.ohne_schritt ? `<p class="soon"><span class="alarm">${S.z.ohne_schritt} ${S.z.ohne_schritt===1?"Kontakt hat":"Kontakte haben"} keinen nächsten Schritt.</span> <button class="link" data-ohne>Ansehen</button></p>` : "");
 }
 async function erledigt(id){
   const l = S.due?.[id]; if(!l) return;
-  const patch = { landing_gesehen_at:new Date().toISOString() };
-  if(l.next_on && l.next_on<=heute()){
-    Object.assign(patch, { next_on:null, next_time:null, next_text:null });
-    patch.notes = [l.notes, `${new Date().toLocaleDateString("de-DE")}: ${l.next_text||"Melden"}, erledigt`].filter(Boolean).join("\n");
-  }
-  if(await updateLead(id, patch)){ toast("Erledigt"); await renderDue(); if(patch.notes) openLead(id); }
+  const patch = { landing_gesehen_at:new Date().toISOString() }, fertig = l.next_on && l.next_on<=heute();
+  if(fertig) Object.assign(patch, { next_on:null, next_time:null, next_text:null });
+  if(!await updateLead(id, patch)) return;
+  if(fertig) await eintragen(id, "erledigt", "Erledigt: "+(l.next_text||"Melden"));
+  await refresh(false); await renderDue();
+  if(fertig){ await openLead(id,"dNext"); toast("Erledigt. Was ist der nächste Schritt?"); } else toast("Als gesehen markiert");
+}
+async function aufMorgen(id){
+  const l = S.due?.[id]; if(!l) return;
+  if(await updateLead(id, { next_on:inTagen(1) })){ await renderDue(); toast(`${l.name} auf morgen verschoben`, async () => { await updateLead(id, { next_on:l.next_on }); renderDue(); }); }
+}
+async function eintragen(lead_id, art, text){
+  const { error } = await sb.from("lead_activity").insert({ lead_id, art, text });
+  if(error) toast("Der Eintrag wurde nicht gespeichert"); return !error;
 }
 
 async function renderLog(){
@@ -624,7 +879,7 @@ async function renderLog(){
 
 async function renderSearch(){
   const { data } = await sb.from("lead_searches").select("*").order("last_run_at",{ascending:false,nullsFirst:false});
-  $("searchBody").innerHTML = (data||[]).map(s => `<tr><td><strong>${esc(s.branche)}</strong> in ${esc(s.stadt)}</td><td>${s.pages_done} / 3</td><td>${s.found_count}</td><td class="small">${s.exhausted?"fertig":s.last_run_at?"läuft":"wartet"} · ${ago(s.last_run_at)}</td><td>${s.exhausted?`<button class="sm" data-reset="${s.id}">Nochmal</button>`:""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Wird beim ersten Suchlauf angelegt.</td></tr>`;
+  $("searchBody").innerHTML = (data||[]).map(s => `<tr><td><strong>${esc(s.branche)}</strong> in ${esc(s.stadt)}</td><td>${s.pages_done} / 4</td><td>${s.found_count}</td><td class="small">${s.exhausted?"fertig":s.last_run_at?"läuft":"wartet"} · ${ago(s.last_run_at)}</td><td>${s.exhausted?`<button class="sm" data-reset="${s.id}">Nochmal</button>`:""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Wird beim ersten Suchlauf angelegt.</td></tr>`;
 }
 
 // ---------- Aktionen ----------
@@ -636,10 +891,12 @@ async function runAgent(key, leadId){
 }
 
 async function updateLead(id, patch){
-  const { error } = await sb.from("lead_leads").update(patch).eq("id", id);
-  if(error){ toast("Speichern fehlgeschlagen: "+error.message); return false; }
+  const { data, error } = await sb.from("lead_leads").update(patch).eq("id", id).select("status").maybeSingle();
+  if(error || !data){ toast("Speichern fehlgeschlagen"+(error?": "+error.message:"")); return false; }
+  if(patch.status && data.status==="gesperrt" && patch.status!=="gesperrt"){ toast("Die Firma steht auf der Sperrliste und bleibt gesperrt"); return false; }
   return true;
 }
+function mailOeffnen(an, betreff, text){ location.href = `mailto:${encodeURIComponent(an).replace(/%40/g,"@")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text.replace(/\r?\n/g,"\r\n"))}`; }
 
 async function setPaused(paused){
   const data = {...S.settings, paused};
@@ -651,7 +908,7 @@ async function setPaused(paused){
 $("pauseBtn").addEventListener("click", () => setPaused(!S.settings.paused));
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("button, tr[data-open]"); if(!t) return;
+  const t = e.target.closest("button, a, tr[data-open]"); if(!t || t.tagName==="A") return;
   const card = t.closest(".lead");
   if(t.hasAttribute("data-resume")) return setPaused(false);
   if(t.dataset.run) return runAgent(t.dataset.run);
@@ -660,33 +917,34 @@ document.addEventListener("click", async e => {
     const g = f => card.querySelector(`[data-f="${f}"]`).value;
     return copy(`Betreff: ${g("message_email_subject")}\n\n${g("message_email")}`);
   }
-  if(t.dataset.mark && card){
-    const patch = { status:t.dataset.mark };
-    if(t.dataset.mark==="kontaktiert") patch.contacted_at = new Date().toISOString();
-    for(const el of card.querySelectorAll("[data-f]")) patch[el.dataset.f] = el.value;
-    if(await updateLead(card.dataset.id, patch)){ toast(t.dataset.mark==="kontaktiert"?"Als angeschrieben markiert":"Verworfen"); card.remove(); refresh(false); }
-    return;
+  if(t.dataset.mailto && card){
+    const l = S.leads.find(x=>x.id===card.dataset.id), g = f => card.querySelector(`[data-f="${f}"]`).value;
+    return mailOeffnen(l.contact_email, g("message_email_subject"), g("message_email"));
   }
-  if(t.dataset.rerun && card){
-    await updateLead(card.dataset.id, {status:"kontakt"});
-    return runAgent("texter", card.dataset.id);
+  if(t.dataset.mark && card){
+    const m = t.dataset.mark, id = card.dataset.id, name = card.querySelector("h3").textContent;
+    const patch = m==="aussortiert" ? { status:m } : { status:"kontaktiert", contacted_at:new Date().toISOString(), [m==="mail"?"mail_am":"brief_am"]:heute() };
+    const vor = { status:"bereit", ...(m==="aussortiert"?{}:{ contacted_at:null, [m==="mail"?"mail_am":"brief_am"]:null }) };
+    for(const el of card.querySelectorAll("[data-f]")) patch[el.dataset.f] = el.value;
+    t.disabled = true;
+    if(!await updateLead(id, patch)){ t.disabled = false; return; }
+    S.leads = S.leads.filter(l=>l.id!==id); S.sel.delete(id); card.remove(); auswahl(); refresh(false);
+    return toast(`${name}: ${m==="mail"?"Mail verschickt":m==="brief"?"Brief verschickt":"Passt nicht"}`, async () => { await updateLead(id, vor); await refresh(false); if(S.tab==="ready") renderReady(); });
   }
   if(t.dataset.pdf) return briefOeffnen(t.dataset.pdf);
-  if(t.dataset.brief && card){
-    const now = new Date().toISOString();
-    if(await updateLead(card.dataset.id, { brief_am:heute(), status:"kontaktiert", contacted_at:now })){ toast("Brief als verschickt eingetragen"); card.remove(); refresh(false); }
-    return;
-  }
+  if(t.dataset.move) return verschieben(t.closest("[data-kid]").dataset.kid, t.dataset.move);
+  if(t.dataset.morgen) return aufMorgen(t.dataset.morgen);
+  if(t.hasAttribute("data-ohne")){ $("q").value = ""; $("fBranche").value = ""; $("fStatus").value = "ohne"; S.allN = 100; return showTab("all"); }
   if(t.dataset.done) return erledigt(t.dataset.done);
   if(t.dataset.open) return openLead(t.dataset.open);
-  if(t.dataset.unbl){ const { error } = await sb.from("lead_blacklist").delete().eq("id",t.dataset.unbl); if(error) return toast(error.message); toast("Eintrag entfernt"); return renderBlack(); }
+  if(t.dataset.unbl) return entsperren(t.dataset.unbl, t.dataset.w, t.dataset.g);
   if(t.dataset.reset){ await sb.from("lead_searches").update({exhausted:false,next_page_token:null,pages_done:0}).eq("id",t.dataset.reset); return renderSearch(); }
 });
 
 document.addEventListener("change", async e => {
   const t = e.target;
   if(t.dataset.toggle){ await sb.from("lead_agents").update({enabled:t.checked}).eq("key",t.dataset.toggle); toast(t.checked?"Eingeschaltet":"Ausgeschaltet"); refresh(false); }
-  if(t.dataset.f && t.closest(".lead")){ await updateLead(t.closest(".lead").dataset.id, {[t.dataset.f]: t.value}); toast("Text gespeichert"); }
+  if(t.dataset.f && t.closest(".lead")){ await updateLead(t.closest(".lead").dataset.id, {[t.dataset.f]: t.value}) && toast("Text gespeichert"); const l = S.leads.find(x=>x.id===t.closest(".lead").dataset.id); if(l) l[t.dataset.f] = t.value; }
 });
 
 // Brief als PDF: Fenster sofort öffnen, sonst blockt es das Handy
@@ -698,70 +956,144 @@ async function briefOeffnen(pfad){
 }
 
 // ---------- Firmen-Details ----------
-async function openLead(id){
-  const [{ data:l }, { data:runs }] = await Promise.all([
-    sb.from("lead_leads").select("*").eq("id",id).single(),
-    sb.from("lead_runs").select("*").eq("lead_id",id).order("created_at",{ascending:false}).limit(20),
-  ]);
-  if(!l) return;
-  $("dTitle").textContent = l.name;
-  $("dSub").textContent = `${l.branche||""} · ${l.adresse||l.stadt||""}`;
-  const plats = (l.social?.platforms||[]).map(p=>`<tr><td>${link(p.url, p.name)}</td><td>${p.follower??"?"}</td><td>${esc(p.letzter_beitrag??"?")}</td><td>${p.nutzt_video?"ja":"nein"}</td></tr>`).join("");
+const LOG = { anruf:"Telefoniert", nicht:"Nicht erreicht", mail:"Mail geschrieben", treffen:"Getroffen", notiz:"Notiz" };
+const TL = { notiz:"Notiz", anruf:"Anruf", mail:"Mail", brief:"Brief", treffen:"Treffen", antwort:"Antwort", stand:"Stand", erledigt:"Erledigt" };
+const TEILDOMAIN = /(^|\.)(facebook|instagram|google|linktr|jimdo|jimdofree|jimdosite|wix|wixsite|business|wordpress|youtube|tiktok|xing|linkedin|haendler-nissan|t-online|gmx|web|gmail)\.[a-z.]+$/i; // gehören vielen Firmen, nie ganz sperren
+let D = null;
+const dWerte = () => Object.fromEntries([...$("dBody").querySelectorAll("[data-k]")].map(e=>[e.dataset.k, e.value.trim()]));
+const dGeaendert = () => { if(!D) return false; const w = dWerte(); return Object.keys(w).some(k=>w[k]!==D.start[k]) || !!$("dLogText")?.value.trim(); };
+function dZu(){ if(dGeaendert() && !confirm("Du hast etwas geändert. Ohne Speichern schließen?")) return; D = null; $("dlg").close(); }
+
+async function openLead(id, fokus){
+  const { data:l, error } = await sb.from("lead_leads").select("*").eq("id",id).maybeSingle();
+  if(error || !l) return toast("Die Firma lädt gerade nicht");
+  const f = (k, label, v, extra="") => `<div><label for="d_${k}">${label}</label><input id="d_${k}" data-k="${k}" value="${esc(v)}" ${extra}></div>`;
+  const tel = l.contact_phone||l.telefon, zu = l.status==="gesperrt", raus = l.brief_am||l.mail_am||l.contacted_at;
+  $("dTitle").textContent = l.name; $("dSub").textContent = [l.branche, l.adresse||l.stadt].filter(Boolean).join(" · ");
+  const plats = (l.social?.platforms||[]).map(p=>`<tr><td>${link(p.url, p.name)}</td><td>${esc(p.follower??"?")}</td><td>${esc(p.letzter_beitrag??"?")}</td><td>${p.nutzt_video?"ja":"nein"}</td></tr>`).join("");
   $("dBody").innerHTML = `
-    <div class="grid2">
-      <div><label for="dStatus">Stand</label><select id="dStatus">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===l.status?"selected":""}>${esc(v.l)}</option>`).join("")}</select></div>
-      <div><label>Google</label><p style="margin:10px 0 0">${stars(l)}</p></div>
-    </div>
+    ${zu?`<p class="stop">Gesperrt. Bitte nicht anschreiben.<br><span class="small">${esc((l.last_error||"").replace(/^Blacklist – /,""))}</span></p>`:`<div class="quick">
+      ${tel?`<a class="btn" href="${esc(telHref(tel))}">Anrufen</a>`:""}${l.contact_email||l.landing_mail?`<button type="button" id="dMail">Mail schreiben</button>`:""}
+      ${l.brief_pdf?`<button type="button" data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button>`:""}
+      ${l.landing_code && !["aussortiert","neu"].includes(l.status)?`<a class="btn" href="https://www.recmedia.biz/fuer/${esc(l.landing_code)}" target="_blank" rel="noopener">Ihre Seite</a>`:""}
+      ${safeUrl(l.website)?`<a class="btn" href="${esc(safeUrl(l.website))}" target="_blank" rel="noopener noreferrer">Webseite</a>`:""}</div>`}
     ${antwortText(l)?`<div class="box" style="padding:14px 16px"><strong>Antwort auf den Brief</strong><p>${esc(antwortText(l))}${l.landing_wunsch==="termin" && l.landing_termin?`: ${new Date(l.landing_termin).toLocaleString("de-DE",{weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})} Uhr`:""}</p><p class="small muted">${new Date(antwortAm(l)).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}</p></div>`:""}
+
+    <label for="dStatus">Stand</label><select id="dStatus" data-k="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===l.status?"selected":""}>${esc(v.l)}</option>`).join("")}</select>
     <div class="grid3">
-      <div><label for="dNext">Nächster Schritt</label><input id="dNext" value="${esc(l.next_text)}" placeholder="z. B. anrufen"></div>
-      <div><label for="dOn">Wann?</label><input id="dOn" type="date" value="${esc(l.next_on)}"></div>
-      <div><label for="dTime">Uhrzeit (freiwillig)</label><input id="dTime" type="time" value="${esc(l.next_time?.slice(0,5))}"></div>
+      <div><label for="dNext">Nächster Schritt</label><input id="dNext" data-k="next_text" value="${esc(l.next_text)}" placeholder="z. B. anrufen"></div>
+      <div><label for="dOn">Wann?</label><input id="dOn" data-k="next_on" type="date" value="${esc(l.next_on)}"></div>
+      <div><label for="dTime">Uhrzeit (freiwillig)</label><input id="dTime" data-k="next_time" type="time" value="${esc(l.next_time?.slice(0,5))}"></div>
     </div>
-    <div class="grid2"><div><label for="dBrief">Brief verschickt am</label><input id="dBrief" type="date" value="${esc(l.brief_am)}"></div>${l.brief_pdf?`<div><label>Brief</label><button data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button></div>`:""}</div>
-    <dl class="kv" style="margin-top:16px">
-      <dt>Social Media</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd>
-      <dt>Ansprechpartner</dt><dd>${esc(l.contact_name||"–")} ${l.contact_role?`(${esc(l.contact_role)})`:""}</dd>
-      <dt>E-Mail</dt><dd>${esc(l.contact_email||"–")}</dd>
-      <dt>Telefon</dt><dd>${esc(l.contact_phone||l.telefon||"–")}</dd>
-      <dt>Gefunden in</dt><dd>${esc(l.contact_source||"–")}</dd>
-      <dt>Links</dt><dd>${l.website?link(l.website,"Webseite"):"–"}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}</dd>
-      ${l.last_error?`<dt>Letzter Fehler</dt><dd style="color:var(--claret)">${esc(l.last_error)}</dd>`:""}
-    </dl>
-    ${plats?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Profil</th><th>Follower</th><th>Letzter Beitrag</th><th>Videos</th></tr></thead><tbody>${plats}</tbody></table></div>`:""}
-    ${(l.hooks||[]).length?`<ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
-    ${l.message_email?`<label>E-Mail: ${esc(l.message_email_subject)}</label><div class="box" style="margin:0;white-space:pre-wrap;font-size:15px">${esc(l.message_email)}</div>`:""}
-    <label for="dNotes">Notizen</label><textarea id="dNotes" rows="3">${esc(l.notes)}</textarea>
-    <div class="row" style="margin-top:14px">
-      <button class="pri" id="dSave">Speichern</button>
-      <button data-redo="neu">Beim nächsten Durchlauf neu prüfen</button>
-      <button class="danger" id="dBlock">Firma sperren</button>
-    </div>
-    <label>Verlauf</label>
-    <div class="small">${(runs||[]).map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="dot ${r.ok?"ok":"err"}" style="margin-right:6px"></span>${new Date(r.created_at).toLocaleString("de-DE")} · <strong>${esc(agName(r.agent))}</strong> · ${esc(r.message)}</div>`).join("") || "<span class='muted'>–</span>"}</div>`;
-  $("dSave").onclick = async () => {
-    const st = $("dStatus").value;
-    const on = $("dOn").value || null, next = $("dNext").value.trim() || null;
-    if(next && !on){ toast("Bitte noch ein Datum für den nächsten Schritt wählen"); $("dOn").focus(); return; }
-    const patch = { status:st, notes:$("dNotes").value, brief_am:$("dBrief").value||null, next_text:next, next_on:on, next_time:on && $("dTime").value || null };
-    if(patch.brief_am && st==="bereit") patch.status = "kontaktiert";
-    if(patch.status==="kontaktiert" && !l.contacted_at) patch.contacted_at = new Date().toISOString();
-    if(await updateLead(id, patch)){ toast("Gespeichert"); $("dlg").close(); refresh(false); }
-  };
-  for(const b of $("dBody").querySelectorAll("[data-redo]")) b.onclick = async () => {
-    if(await updateLead(id, { status:"neu", attempts:0, locked_until:null })){ toast("Wird beim nächsten Durchlauf neu geprüft"); $("dlg").close(); refresh(false); }
-  };
-  $("dBlock").onclick = async () => {
-    const rows = [{ typ:"firma", wert:l.name, grund:"Manuell gesperrt" }];
-    if(l.website){ try{ rows.push({ typ:"domain", wert:new URL(l.website).hostname, grund:`Manuell gesperrt (${l.name})` }); }catch{} }
-    if(l.contact_email) rows.push({ typ:"email", wert:l.contact_email, grund:`Manuell gesperrt (${l.name})` });
-    const { error } = await sb.from("lead_blacklist").upsert(rows, { onConflict:"typ,wert", ignoreDuplicates:true });
-    if(error) return toast(error.message);
-    toast("Firma gesperrt"); $("dlg").close(); refresh(false);
-  };
+    <div class="chips" aria-label="Schnell ein Datum wählen">${[[1,"Morgen"],[3,"In 3 Tagen"],[7,"In 1 Woche"],[14,"In 2 Wochen"],[30,"In 1 Monat"]].map(([n,t])=>`<button type="button" data-tage="${n}">${t}</button>`).join("")}<button type="button" data-tage="0">Kein Schritt</button></div>
+
+    <section><h3>Was ist passiert?</h3>
+      <div class="chips" id="dArt">${Object.entries(LOG).map(([k,t])=>`<button type="button" data-art="${k}" aria-pressed="${k==="notiz"}">${t}</button>`).join("")}</div>
+      <label for="dLogText">Kurz aufschreiben</label><textarea id="dLogText" rows="2" maxlength="4000" placeholder="z. B. will im Februar ein Angebot"></textarea>
+      <p><button type="button" id="dLog">Eintragen</button></p>
+      <ul class="tl" id="dTl"></ul></section>
+
+    <section><h3>Auftrag</h3><div class="grid2">
+      <div><label for="dWert">Wert in Euro</label><input id="dWert" data-k="wert" inputmode="numeric" value="${esc(l.wert)}" placeholder="z. B. 2500"></div>
+      ${f("auftrag","Worum geht es?",l.auftrag,'placeholder="z. B. 4 Videos im Monat"')}</div></section>
+
+    <section><h3>Kontakt</h3><div class="grid2">
+      ${f("contact_name","Ansprechpartner",l.contact_name)}${f("contact_role","Rolle",l.contact_role)}
+      ${f("contact_phone","Telefon",tel,'type="tel"')}${f("contact_email","E-Mail",l.contact_email,'type="email"')}
+      ${f("landing_mail","Persönliche E-Mail",l.landing_mail,'type="email"')}${f("website","Webseite",l.website,'inputmode="url"')}
+      ${f("adresse","Adresse",l.adresse)}${f("stadt","Ort",l.stadt)}</div>
+      ${l.brief_pdf && !l.brief_am?`<p class="small muted">Der fertige Brief ändert sich dadurch nicht. Sag Claude Bescheid, wenn er neu gemacht werden soll.</p>`:""}
+      <div class="grid2">${f("brief_am","Brief verschickt am",l.brief_am,'type="date"')}${f("mail_am","Mail verschickt am",l.mail_am,'type="date"')}</div>
+      <label for="dNotes">Dauerhafte Notiz</label><textarea id="dNotes" data-k="notes" rows="2">${esc(l.notes)}</textarea></section>
+
+    ${l.message_email && !zu?`<section><h3>Mail</h3>${f("message_email_subject","Betreff",l.message_email_subject)}<label for="dMsg">Text</label><textarea id="dMsg" data-k="message_email" rows="9">${esc(l.message_email)}</textarea></section>`:""}
+
+    <section><details><summary><strong>Was Claude herausgefunden hat</strong></summary>
+      <dl class="kv"><dt>Google</dt><dd>${stars(l)}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}</dd><dt>Social Media</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd><dt>Kontakt gefunden in</dt><dd>${esc(l.contact_source||"–")}</dd>${l.last_error && !zu?`<dt>Letzter Fehler</dt><dd>${esc(l.last_error)}</dd>`:""}</dl>
+      ${plats?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Profil</th><th>Follower</th><th>Letzter Beitrag</th><th>Videos</th></tr></thead><tbody>${plats}</tbody></table></div>`:""}
+      ${(l.hooks||[]).length?`<ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}</details></section>
+
+    <section class="row">${["aussortiert","fehler"].includes(l.status)?`<button type="button" id="dRedo">Von Claude neu prüfen lassen</button>`:""}${zu?"":`<button type="button" class="danger" id="dBlock">Firma sperren</button>`}
+      <div id="dSperr" class="hidden" style="flex:1 1 100%"></div></section>
+    <div class="savebar"><span class="small muted" id="dInfo"></span><button type="button" id="dAb">Schließen</button><button class="pri" type="submit">Speichern</button></div>`;
+  D = { id, l }; D.start = dWerte();
   if(!$("dlg").open) $("dlg").showModal();
+  $("dlg").scrollTop = 0; verlauf();
+  if(fokus) $(fokus)?.focus(); else $("dTitle").focus?.();
+  if($("dMail")) $("dMail").onclick = () => { const w = dWerte(), neu = !raus && w.message_email; mailOeffnen(neu ? w.contact_email||w.landing_mail : w.landing_mail||w.contact_email, neu ? w.message_email_subject : "", neu ? w.message_email : ""); };
+  if($("dRedo")) $("dRedo").onclick = async () => { if(await updateLead(id, { status:"neu", attempts:0, locked_until:null })){ D = null; $("dlg").close(); toast("Wird beim nächsten Durchlauf neu geprüft"); refresh(false); } };
+  if($("dBlock")) $("dBlock").onclick = () => sperrFrage(l);
+  if(ungesehen(l)) sb.from("lead_leads").update({ landing_gesehen_at:new Date().toISOString() }).eq("id",id).then(()=>refresh(false));
 }
-$("dClose").addEventListener("click", ()=>$("dlg").close());
+async function verlauf(){
+  const id = D?.id; if(!id) return;
+  const [a, b] = await Promise.all([
+    sb.from("lead_activity").select("*").eq("lead_id",id).order("created_at",{ascending:false}).limit(200),
+    sb.from("lead_runs").select("created_at,agent,ok,message").eq("lead_id",id).order("created_at",{ascending:false}).limit(20)]);
+  if(D?.id!==id) return;
+  const L = [...(a.data||[]), ...(b.data||[]).map(r=>({ created_at:r.created_at, claude:1, text:`${agName(r.agent)}: ${r.message||""}` }))].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+  $("dTl").innerHTML = L.map(x=>`<li><time>${new Date(x.created_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</time><p class="${x.claude?"muted":""}">${x.claude||x.auto||x.art==="erledigt"?"":`<strong>${TL[x.art]}</strong> `}${esc(x.text)}</p>${x.claude||x.auto?"<span></span>":`<button type="button" class="link" data-del="${x.id}">Löschen</button>`}</li>`).join("") || `<li><p class="muted" style="grid-column:1/-1">Noch nichts passiert.</p></li>`;
+}
+async function sperrFrage(l){
+  const domain = safeUrl(l.website) ? new URL(l.website).hostname.replace(/^www\./,"") : "", rows = [{ typ:"firma", wert:l.name }];
+  if(domain && !TEILDOMAIN.test(domain)) rows.push({ typ:"domain", wert:domain });
+  for(const m of new Set([l.contact_email,l.landing_mail].filter(Boolean))) rows.push({ typ:"email", wert:m });
+  const mit = new Set(); for(const r of rows){ const { data } = await sb.rpc("lead_sperr_vorschau",{ p_typ:r.typ, p_wert:r.wert }); for(const x of data||[]) if(x.name!==l.name) mit.add(x.name); }
+  const box = $("dSperr"); if(!box || D?.id!==l.id) return;
+  box.className = "box"; box.innerHTML = `<h3>${esc(l.name)} sperren?</h3><p>Die Firma wird nie wieder angeschrieben, und ihre Seite aus dem Brief geht nicht mehr.</p>
+    ${mit.size?`<p class="alarm">Damit werden auch gesperrt: ${esc([...mit].join(", "))}</p>`:""}
+    <label for="dGrund">Grund</label><select id="dGrund"><option>Möchte keine Werbung</option><option>Hat sich beschwert</option><option>Passt nicht zu mir</option><option>Kenne ich schon</option></select>
+    <p class="row" style="margin-top:14px"><button type="button" class="pri" id="dSperrJa">Ja, sperren</button><button type="button" id="dSperrNein">Abbrechen</button></p>`;
+  box.scrollIntoView({block:"nearest"});
+  $("dSperrNein").onclick = () => box.className = "hidden";
+  $("dSperrJa").onclick = async () => {
+    const grund = `${$("dGrund").value} (${l.name}, ${new Date().toLocaleDateString("de-DE")})`;
+    const { error } = await sb.from("lead_blacklist").upsert(rows.map(r=>({...r, wert:r.wert.toLowerCase().trim(), grund})), { onConflict:"typ,wert", ignoreDuplicates:true });
+    if(error) return toast(error.message);
+    await sb.from("lead_leads").update({ next_on:null, next_time:null, next_text:null }).eq("id",l.id);
+    D = null; $("dlg").close(); toast("Firma gesperrt"); refresh(false);
+  };
+}
+$("dBody").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if(!t || !D) return;
+  if(t.id==="dAb") return dZu();
+  if(t.dataset.tage){ const n = +t.dataset.tage; $("dOn").value = n ? inTagen(n, true) : ""; if(!n) $("dNext").value = $("dTime").value = ""; else if(!$("dNext").value) $("dNext").focus(); return stand(); }
+  if(t.dataset.art){ for(const b of $("dArt").children) b.setAttribute("aria-pressed", b===t); return; }
+  if(t.dataset.del){ if(!confirm("Diesen Eintrag löschen?")) return; await sb.from("lead_activity").delete().eq("id",t.dataset.del); return verlauf(); }
+  if(t.id==="dLog"){
+    const art = $("dArt").querySelector("[aria-pressed=true]").dataset.art, text = $("dLogText").value.trim();
+    if(art==="notiz" && !text){ $("dLogText").focus(); return toast("Schreib kurz auf, was war"); }
+    t.disabled = true; const ok = await eintragen(D.id, art==="nicht"?"anruf":art, art==="nicht" ? ["Nicht erreicht",text].filter(Boolean).join(". ") : text || null); t.disabled = false;
+    if(!ok) return;
+    $("dLogText").value = ""; verlauf();
+    if(art==="nicht"){ $("dNext").value ||= "Nochmal anrufen"; if(!$("dOn").value || $("dOn").value<=heute()){ $("dOn").value = inTagen(1,true); $("dTime").value = ""; } toast("Eingetragen. Neuer Anruf ist vorgeschlagen, bitte speichern."); }
+    else toast("Eingetragen");
+    stand();
+  }
+});
+const stand = () => { if($("dInfo")) $("dInfo").textContent = dGeaendert() ? "Noch nicht gespeichert" : ""; };
+$("dBody").addEventListener("input", stand);
+$("dBody").addEventListener("submit", async e => {
+  e.preventDefault(); if(!D) return;
+  const { id, l, start } = D, w = dWerte(), patch = {};
+  for(const k in w) if(w[k]!==start[k]) patch[k] = w[k] || null;   // nur speichern, was du wirklich geändert hast
+  const halt = (feld, t) => { $(feld).focus(); toast(t); };
+  if("wert" in patch && patch.wert!=null){ const n = Math.round(Number(patch.wert.replace(/[€\s]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."))); if(!(n>=0 && n<=1e7)) return halt("dWert","Der Wert muss eine Zahl sein, z. B. 2500"); patch.wert = n; }
+  for(const k of ["contact_email","landing_mail"]) if(patch[k] && !$("d_"+k).checkValidity()) return halt("d_"+k,"Die E-Mail-Adresse stimmt nicht");
+  if(patch.website){ patch.website = webAdresse(patch.website); if(!patch.website) return halt("d_website","Die Webseite stimmt so nicht. Beispiel: firma.de"); }
+  const st = w.status;
+  if(st==="verloren" && "status" in patch) Object.assign(patch, { next_on:null, next_time:null, next_text:null });
+  else { if(w.next_text && !w.next_on) return halt("dOn","Wann? Bitte noch ein Datum wählen"); if(!w.next_on && w.next_time) patch.next_time = null; }
+  if((patch.brief_am || patch.mail_am) && st==="bereit") patch.status = "kontaktiert";
+  if(STUFEN.includes(patch.status) && !l.contacted_at) patch.contacted_at = new Date().toISOString();
+  if($("dLogText").value.trim()){ const art = $("dArt").querySelector("[aria-pressed=true]").dataset.art; if(!await eintragen(id, art==="nicht"?"anruf":art, (art==="nicht"?"Nicht erreicht. ":"")+$("dLogText").value.trim())) return; $("dLogText").value = ""; }
+  if(Object.keys(patch).length && !await updateLead(id, patch)) return;
+  D = null; $("dlg").close(); await refresh(false); toast("Gespeichert");
+});
+$("dClose").addEventListener("click", dZu);
+$("dlg").addEventListener("cancel", e => { e.preventDefault(); dZu(); });
+$("dlg").addEventListener("close", () => document.body.append($("toast")));
+window.addEventListener("beforeunload", e => { if($("dlg").open && dGeaendert()) e.preventDefault(); });
 
 // ---------- Einstellungen ----------
 function fillSettings(){
@@ -778,10 +1110,12 @@ function fillSettings(){
 const lines = v => v.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
 async function saveAll(e, note){
   e.preventDefault();
+  const { data:frisch } = await sb.from("lead_settings").select("data").eq("id",1).maybeSingle();   // nichts überschreiben, was inzwischen geändert wurde
+  if(frisch) S.settings = frisch.data;
   const data = {...S.settings,
     profil:{ ...(S.settings.profil||{}), name:$("s_name").value.trim(), firma:$("s_firma").value.trim(), leistung:$("s_leistung").value.trim(), portfolio:$("s_portfolio").value.trim(), ton:$("s_ton").value.trim(), cta:$("s_cta").value.trim() },
     anrede:$("s_anrede").value, branchen:lines($("s_branchen").value), staedte:lines($("s_staedte").value),
-    review_min:+$("s_rmin").value||0, review_max:+$("s_rmax").value||1000, max_social_score:+$("s_score").value||45, require_website:$("s_web").checked,
+    review_min:+$("s_rmin").value||0, review_max:+$("s_rmax").value||1000, max_social_score:$("s_score").value===""?45:Math.min(100,Math.max(0,+$("s_score").value)), require_website:$("s_web").checked,
     daily_new_leads:Math.max(0,+$("s_daily").value||0), runner_batch:Math.min(15,Math.max(1,+$("s_batch").value||10)) };
   const { error } = await sb.from("lead_settings").update({data, updated_at:new Date().toISOString()}).eq("id",1);
   if(error) return toast("Fehler: "+error.message);
