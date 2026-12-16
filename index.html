@@ -105,7 +105,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue
 .blist li button{flex:1;border:0;background:none;border-radius:0;display:block;text-align:start;padding:11px 14px;font-weight:400}.blist li button:hover strong{text-decoration:underline}
 .blist li strong{display:block;line-height:1.3;overflow-wrap:anywhere}.blist li span{font-size:14px;color:var(--mute)}
 .blatt{position:sticky;top:150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
-.blatt iframe{width:100%;height:min(66vh,760px);border:1px solid var(--line);border-radius:8px;background:#fff}
+.seite{position:relative;aspect-ratio:210/297;width:100%;margin:0 auto;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}.seite img,.seite svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.blatt .seite{max-width:max(340px,calc((100dvh - 262px)*.707))}
 .blatt .leer{height:240px;display:grid;place-items:center;text-align:center;color:var(--mute)}
 .unten{display:none}
 @media(max-width:1080px){.split{grid-template-columns:minmax(0,1fr)}.blatt{display:none}}
@@ -246,7 +247,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)
       <div id="briefeDa">
         <ol class="steps3">
           <li class="on"><span class="nr">1</span><div><strong>Auswählen</strong><span class="small" id="selN"></span></div><button id="selAll">Alle auswählen</button></li>
-          <li id="s2"><span class="nr">2</span><div><strong>Drucken</strong><span class="small">Alle zusammen in einer PDF</span></div><button class="pri" data-act="druck">PDF erstellen</button></li>
+          <li id="s2"><span class="nr">2</span><div><strong>Drucken</strong><span class="small">Mit dem Datum von heute</span></div><button class="pri" data-act="druck">PDF erstellen</button></li>
           <li id="s3"><span class="nr">3</span><div><strong>Abschicken</strong><span class="small">Wenn sie in der Post sind</span></div><button class="pri" data-act="sent">Sind in der Post</button></li>
         </ol>
         <div class="split">
@@ -325,6 +326,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)
 </form></dialog>
 <div id="toast" class="toast" role="status"></div>
 
+<script src="brief.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" integrity="sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2" crossorigin="anonymous"></script>
 <script>
 {
@@ -518,7 +520,7 @@ async function aufMorgen(id){
 
 // ---------- Briefe ----------
 async function renderReady(){
-  const { data, error } = await sb.from("lead_leads").select("id,name,branche,stadt,contact_name,brief_pdf,status,contacted_at,brief_am").eq("status","bereit").order("name").limit(500);
+  const { data, error } = await sb.from("lead_leads").select("id,name,branche,stadt,contact_name,landing_code,brief_daten,status,contacted_at,brief_am").eq("status","bereit").order("name").limit(500);
   if(error) return toast("Die Briefe laden gerade nicht");
   S.leads = data; const ids = new Set(data.map(l=>l.id)); for(const id of S.sel) if(!ids.has(id)) S.sel.delete(id);
   $("briefeLeer").classList.toggle("hidden", !!data.length); $("briefeDa").classList.toggle("hidden", !data.length);
@@ -529,7 +531,7 @@ async function renderReady(){
 const readySicht = () => { const q = $("rq").value.trim().toLowerCase(), b = $("rb").value; return S.leads.filter(l => (!b || l.branche===b) && (!q || [l.name,l.stadt,l.contact_name].join(" ").toLowerCase().includes(q))); };
 function zeigReady(){
   const v = readySicht();
-  $("readyList").innerHTML = v.map(l => `<li data-id="${l.id}"><label><input type="checkbox" data-sel="${l.id}" ${S.sel.has(l.id)?"checked":""} aria-label="${esc(l.name)} auswählen"></label><button data-blatt="${l.id}"><strong>${esc(l.name)}</strong><span>${esc([l.contact_name,l.stadt].filter(Boolean).join(" · "))}${l.brief_pdf?"":" · noch kein Brief"}</span></button></li>`).join("") || `<li><button disabled>Nichts gefunden</button></li>`;
+  $("readyList").innerHTML = v.map(l => `<li data-id="${l.id}"><label><input type="checkbox" data-sel="${l.id}" ${S.sel.has(l.id)?"checked":""} aria-label="${esc(l.name)} auswählen"></label><button data-blatt="${l.id}"><strong>${esc(l.name)}</strong><span>${esc([l.contact_name,l.stadt].filter(Boolean).join(" · "))}${l.brief_daten?"":" · noch kein Brief"}</span></button></li>`).join("") || `<li><button disabled>Nichts gefunden</button></li>`;
   auswahl();
   if(v.length && breit() && !v.some(l=>l.id===S.blatt)) zeigBlatt(v[0].id); else markiere();
 }
@@ -546,18 +548,23 @@ function auswahl(){
 $("rq").addEventListener("input", ()=>zeigReady()); $("rb").addEventListener("change", ()=>zeigReady());
 $("selAll").addEventListener("click", e => { for(const l of readySicht()) e.target.dataset.alle ? S.sel.delete(l.id) : S.sel.add(l.id); zeigReady(); });
 $("readyList").addEventListener("change", e => { const c = e.target.closest("[data-sel]"); if(c){ c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); auswahl(); } });
-async function zeigBlatt(id){
+// Vorlage mit Bildern und Logo, liegt geschützt im Speicher und wird nur einmal geladen
+const vorlage = art => (S["v_"+art] ??= sb.storage.from("briefe").download(`vorlage/brief-1.${art}`).then(({ data, error }) => { if(error) throw new Error("Die Briefvorlage lädt gerade nicht"); return data; }).catch(e => { S["v_"+art] = null; throw e; }));
+const briefTag = l => l.brief_am || heute();          // gedruckt wird immer mit dem Datum von heute
+async function malBrief(box, l){
+  try{
+    const [bild] = await Promise.all([vorlage("jpg"), Brief.laden()]);
+    S.vUrl ??= URL.createObjectURL(bild);
+    const s = Brief.svg(l.brief_daten, l.landing_code, briefTag(l));
+    box.innerHTML = `<div class="seite" role="img" aria-label="Brief an ${esc(l.name)}"><img src="${S.vUrl}" alt="">${s.bild}</div>`;
+    return s.fehler;
+  }catch(e){ box.innerHTML = `<p class="muted">${esc(e.message||"Der Brief lädt gerade nicht")}</p>`; return []; }
+}
+function zeigBlatt(id){
   const l = S.leads.find(x=>x.id===id); if(!l) return;
   S.blatt = id; markiere();
-  $("blatt").innerHTML = `<div class="row"><h3 style="margin-right:auto">${esc(l.name)}</h3><button class="sm" data-open="${id}">Mehr zur Firma</button><button class="sm danger" data-weg="${id}">Passt nicht</button></div><div class="leer">${l.brief_pdf?"Brief wird geladen …":"Für diese Firma gibt es noch keinen Brief."}</div>`;
-  if(!l.brief_pdf) return;
-  const { data, error } = await sb.storage.from("briefe").download(l.brief_pdf);
-  if(S.blatt!==id) return;                       // inzwischen einen anderen angeklickt
-  const leer = $("blatt").querySelector(".leer"); if(!leer) return;
-  if(error) return leer.textContent = "Der Brief lässt sich gerade nicht laden.";
-  if(S.blattUrl) URL.revokeObjectURL(S.blattUrl);
-  S.blattUrl = URL.createObjectURL(new Blob([data],{type:"application/pdf"}));
-  const f = document.createElement("iframe"); f.title = "Brief an "+l.name; f.src = S.blattUrl+"#toolbar=0&navpanes=0&view=FitH"; leer.replaceWith(f);
+  $("blatt").innerHTML = `<h3>${esc(l.name)}</h3><div class="row">${l.brief_daten?`<button class="sm pri" data-text="${id}">Text ändern</button>`:""}<button class="sm" data-open="${id}">Mehr zur Firma</button><button class="sm danger" data-weg="${id}">Passt nicht</button></div><div id="blattBild"><div class="leer">${l.brief_daten?"Brief wird geladen …":"Für diese Firma gibt es noch keinen Brief."}</div></div>`;
+  if(l.brief_daten){ const box = $("blattBild"); malBrief(box, l); }
 }
 async function passtNicht(l){ if(await setzeStufe(l, "aussortiert")){ S.sel.delete(l.id); if(S.blatt===l.id) S.blatt = null; } }
 
@@ -567,22 +574,17 @@ async function ladePdfLib(){
   await new Promise((ok, no) => { const x = document.createElement("script"); x.src = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"; x.integrity = "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"; x.crossOrigin = "anonymous"; x.onload = ok; x.onerror = () => no(new Error("PDF-Werkzeug lädt nicht")); document.head.append(x); });
 }
 async function druckeBriefe(){
-  const L = S.leads.filter(l=>S.sel.has(l.id)), mit = L.filter(l=>l.brief_pdf), B = document.querySelectorAll('[data-act="druck"]'), text = t => { for(const b of B) b.textContent = t; };
-  if(!mit.length) return toast("Für diese Firmen gibt es noch keinen Brief");
-  S.druckt = true; auswahl();
+  const ids = [...S.sel], B = document.querySelectorAll('[data-act="druck"]'), text = t => { for(const b of B) b.textContent = t; };
+  S.druckt = true; auswahl(); text("Moment …");
   try{
-    await ladePdfLib();
-    const aus = await PDFLib.PDFDocument.create(); let i = 0;
-    for(const l of mit){
-      text(`${++i} von ${mit.length} …`);
-      const { data, error } = await sb.storage.from("briefe").download(l.brief_pdf);
-      if(error) throw new Error(`Der Brief für ${l.name} fehlt`);
-      const d = await PDFLib.PDFDocument.load(await data.arrayBuffer());
-      for(const s of await aus.copyPages(d, d.getPageIndices())) aus.addPage(s);
-    }
-    text("Wird gespeichert …");
-    speichern(new Blob([await aus.save()],{type:"application/pdf"}), `Briefe ${heute()} (${mit.length}).pdf`);
-    toast(`PDF mit ${mz(mit.length,"Brief","Briefen")} liegt in deinen Downloads${mit.length<L.length?`, ${L.length-mit.length} ohne Brief`:""}`);
+    await S.bl;
+    // frisch holen, damit auch die letzte Änderung im Brief steht
+    const { data, error } = await sb.from("lead_leads").select("id,name,landing_code,brief_daten").in("id",ids).eq("status","bereit").order("name");
+    if(error) throw new Error("Die Briefe laden gerade nicht");
+    const mit = data.filter(l=>l.brief_daten); if(!mit.length) throw new Error("Für diese Firmen gibt es noch keinen Brief");
+    const [v] = await Promise.all([vorlage("pdf"), Brief.laden(), ladePdfLib()]);
+    speichern(await Brief.pdf(await v.arrayBuffer(), mit, heute(), i => text(`${i} von ${mit.length} …`)), `Briefe ${heute()} (${mit.length}).pdf`);
+    toast(`PDF mit ${mz(mit.length,"Brief","Briefen")} liegt in deinen Downloads${mit.length<ids.length?`, ${ids.length-mit.length} ohne Brief`:""}`);
   }catch(e){ toast(e.message||"Das hat nicht geklappt"); }
   finally{ S.druckt = false; text("PDF erstellen"); auswahl(); }
 }
@@ -793,7 +795,7 @@ document.addEventListener("click", async e => {
   if(d.act==="sent") return briefeRaus();
   if(d.blatt) return breit() ? zeigBlatt(d.blatt) : openLead(d.blatt);
   if(d.weg) return passtNicht(S.leads.find(l=>l.id===d.weg));
-  if(d.pdf) return briefOeffnen(d.pdf);
+  if(d.text) return openLead(d.text,"b_text");
   if(d.move) return verschieben(t.closest("[data-kid]").dataset.kid, d.move);
   if(d.morgen) return aufMorgen(d.morgen);
   if(d.done) return erledigt(d.done);
@@ -808,11 +810,14 @@ document.addEventListener("change", async e => {
 });
 
 // Brief als PDF: Fenster sofort öffnen, sonst blockt es das Handy
-async function briefOeffnen(pfad){
+async function briefOeffnen(l){
   const w = window.open("", "_blank");
-  const { data, error } = await sb.storage.from("briefe").createSignedUrl(pfad, 600);
-  if(error || !data?.signedUrl){ w?.close(); return toast("Der Brief lässt sich gerade nicht öffnen"); }
-  if(w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+  try{
+    await S.bl;
+    const [v] = await Promise.all([vorlage("pdf"), Brief.laden(), ladePdfLib()]);
+    const url = URL.createObjectURL(await Brief.pdf(await v.arrayBuffer(), [l], briefTag(l)));
+    if(w) w.location.href = url; else location.href = url; setTimeout(()=>URL.revokeObjectURL(url), 600000);
+  }catch(e){ w?.close(); toast(e.message||"Der Brief lässt sich gerade nicht öffnen"); }
 }
 
 // ---------- Firmen-Fenster: speichert jede Änderung sofort ----------
@@ -824,15 +829,17 @@ var D = null;
 async function dZu(){
   if($("dlg").contains(document.activeElement)) document.activeElement.blur();      // letzte Eingabe noch speichern
   if($("dLogText")?.value.trim() && !confirm("Deine Notiz ist noch nicht eingetragen. Trotzdem schließen?")) return;
+  await S.bl;
+  if(D && $("b_text") && Object.entries(briefFelder()).some(([k,v])=>v!==D.l.brief_daten[k]) && !confirm("Deine Änderung am Brief ist noch nicht gespeichert, weil etwas nicht passt. Trotzdem schließen?")) return;
   D = null; $("dlg").close();
 }
 const knopf = (stufe, text, k="") => `<button type="button" class="${k}" data-setz="${stufe}">${text}</button>`;
 function jetztBox(l){
-  const tel = telKnopf(l.contact_phone||l.telefon, ""), mail = (l.contact_email||l.landing_mail) && darfMail(l) ? `<button type="button" id="dMail">Mail schreiben</button>` : "", nein = knopf("verloren","Kein Interesse","danger");
-  const brief = l.brief_pdf ? `<button type="button" data-pdf="${esc(l.brief_pdf)}">Brief ansehen</button>` : "", st = l.status;
+  const st = l.status, tel = telKnopf(l.contact_phone||l.telefon, ""), mail = (l.contact_email||l.landing_mail) && darfMail(l) ? `<button type="button" id="dMail">Mail schreiben</button>` : "", nein = knopf("verloren","Kein Interesse","danger");
+  const brief = l.brief_daten ? `<button type="button" id="dDruck">${st==="bereit"?"Brief drucken":"Brief ansehen"}</button>` : "";
   const B = (t, s, k) => `<div class="jetztbox"><h3>${t}</h3>${s?`<p class="muted">${s}</p>`:""}<div class="row">${k}</div></div>`;
   if(st==="gesperrt") return `<div class="jetztbox stop"><h3>Gesperrt. Bitte nicht anschreiben.</h3><p class="small">${esc((l.last_error||"").replace(/^Blacklist – /,""))}</p></div>`;
-  if(st==="bereit") return B("Der Brief ist fertig","Drucken, eintüten, abschicken.",`${brief}${knopf("post","Ist in der Post","pri")}${knopf("aussortiert","Passt nicht","danger")}`);
+  if(st==="bereit") return B("Der Brief ist fertig","Lesen, drucken, abschicken.",`${brief}${knopf("post","Ist in der Post","pri")}${knopf("aussortiert","Passt nicht","danger")}`);
   if(st==="kontaktiert") return B("Warten auf Antwort",seitText(l)+".",`${knopf("antwort","Hat sich gemeldet","pri")}${brief}${nein}`);
   if(st==="antwort"){ const tm = l.landing_wunsch==="termin" && l.landing_termin ? `: ${new Date(l.landing_termin).toLocaleString("de-DE",{weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})} Uhr` : "";
     return B("Hat sich gemeldet", antwortText(l) ? esc(antwortText(l))+tm+"." : "Ruf an oder schreib zurück.", `${tel}${mail}${knopf("gespraech","Gespräch geführt","pri")}${nein}`); }
@@ -846,19 +853,20 @@ function jetztBox(l){
 async function openLead(id, fokus){
   const { data:l, error } = await sb.from("lead_leads").select("*").eq("id",id).maybeSingle();
   if(error || !l) return toast("Die Firma lädt gerade nicht");
-  const gleich = D?.id===id, reiter = fokus==="dWert" ? "auftrag" : gleich ? D.reiter : "verlauf", notiz = gleich ? $("dLogText")?.value : "";
+  const mitBrief = !!l.brief_daten && (l.status==="bereit" || !!l.brief_am), gleich = D?.id===id, reiter = fokus==="dWert" ? "auftrag" : mitBrief && (fokus==="b_text" || l.status==="bereit" && !gleich) ? "brief" : gleich && (D.reiter!=="brief" || mitBrief && l.status==="bereit") ? D.reiter : "verlauf", notiz = gleich ? $("dLogText")?.value : "";
   const f = (k, label, v, extra="") => `<div><label for="d_${k}">${label}</label><input id="d_${k}" data-k="${k}" value="${esc(v)}" ${extra}></div>`;
   const zu = l.status==="gesperrt", nr = STUFEN.indexOf(l.status);
   $("dTitle").textContent = l.name; $("dSub").textContent = [l.contact_name, l.branche, l.stadt].filter(Boolean).join(" · ");
   $("dWeg").innerHTML = zu ? "" : STUFEN.map((k,i)=>`<li class="${i<=nr?"war":""}"><button type="button" data-setz="${k}" ${i===nr?'aria-current="step"':""} title="${esc(ST[k].l)}">${WEG[k]}</button></li>`).join("");
   const plats = (l.social?.platforms||[]).map(p=>`<li>${link(p.url, p.name)}: ${esc(p.follower??"?")} Follower, letzter Beitrag ${esc(p.letzter_beitrag??"unbekannt")}</li>`).join("");
   $("dBody").innerHTML = `${jetztBox(l)}
-    ${zu||["aussortiert","fehler","neu"].includes(l.status)?"":`<div class="block"><h3>Nächster Schritt</h3><div class="gn">
+    ${zu||["aussortiert","fehler","neu"].includes(l.status)||l.status==="bereit"&&!l.next_on?"":`<div class="block"><h3>Nächster Schritt</h3><div class="gn">
       <div><label for="dNext">Was?</label><input id="dNext" data-k="next_text" value="${esc(l.next_text)}" placeholder="z. B. anrufen"></div>
       <div><label for="dOn">Wann?</label><input id="dOn" data-k="next_on" type="date" value="${esc(l.next_on)}"></div>
       <div><label for="dTime">Uhrzeit</label><input id="dTime" data-k="next_time" type="time" value="${esc(l.next_time?.slice(0,5))}"></div></div>
       <div class="chips">${[[1,"Morgen"],[3,"3 Tage"],[7,"1 Woche"],[14,"2 Wochen"],[30,"1 Monat"]].map(([n,t])=>`<button type="button" data-tage="${n}">${t}</button>`).join("")}${l.next_on?`<button type="button" data-tage="0">Entfernen</button>`:""}</div></div>`}
-    <div class="reiter" role="tablist">${[["verlauf","Verlauf"],["kontakt","Kontaktdaten"],["auftrag","Auftrag"],["infos","Infos"]].map(([k,t])=>`<button type="button" role="tab" id="r-${k}" aria-controls="p-${k}" data-reiter="${k}">${t}</button>`).join("")}</div>
+    <div class="reiter" role="tablist">${[...(mitBrief?[["brief","Brief"]]:[]),["verlauf","Verlauf"],["kontakt","Kontaktdaten"],["auftrag","Auftrag"],["infos","Infos"]].map(([k,t])=>`<button type="button" role="tab" id="r-${k}" aria-controls="p-${k}" data-reiter="${k}">${t}</button>`).join("")}</div>
+    ${mitBrief?`<div role="tabpanel" id="p-brief" aria-labelledby="r-brief">${briefForm(l)}</div>`:""}
     <div role="tabpanel" id="p-verlauf" aria-labelledby="r-verlauf"><div class="block"><h3>Was ist passiert?</h3>
       <div class="chips" id="dArt">${Object.entries(LOG).map(([k,t])=>`<button type="button" data-art="${k}" aria-pressed="${k==="notiz"}">${t}</button>`).join("")}</div>
       <label for="dLogText">Kurz aufschreiben</label><textarea id="dLogText" rows="2" maxlength="4000" placeholder="z. B. will im Februar ein Angebot">${esc(notiz)}</textarea>
@@ -866,7 +874,7 @@ async function openLead(id, fokus){
     <div role="tabpanel" id="p-kontakt" aria-labelledby="r-kontakt"><div class="block"><div class="g2">
       ${f("contact_name","Ansprechpartner",l.contact_name)}${f("contact_role","Rolle",l.contact_role)}${f("contact_phone","Telefon",l.contact_phone||l.telefon,'type="tel"')}${f("contact_email","E-Mail",l.contact_email,'type="email"')}
       ${f("landing_mail","Persönliche E-Mail",l.landing_mail,'type="email"')}${f("website","Webseite",l.website,'inputmode="url"')}${f("adresse","Adresse",l.adresse)}${f("stadt","Ort",l.stadt)}</div>
-      ${l.brief_pdf && !l.brief_am?`<p class="small muted">Der fertige Brief ändert sich dadurch nicht. Sag Claude Bescheid, wenn er neu gemacht werden soll.</p>`:""}</div></div>
+      ${mitBrief && !l.brief_am?`<p class="small muted">Im Brief änderst du Anschrift und Anrede unter „Brief“.</p>`:""}</div></div>
     <div role="tabpanel" id="p-auftrag" aria-labelledby="r-auftrag"><div class="block"><div class="g2">
       <div><label for="dWert">Wert in Euro</label><input id="dWert" data-k="wert" inputmode="numeric" value="${esc(l.wert)}" placeholder="z. B. 2500"></div>${f("auftrag","Worum geht es?",l.auftrag,'placeholder="z. B. 4 Videos im Monat"')}</div>
       <label for="dNotes">Dauerhafte Notiz</label><textarea id="dNotes" data-k="notes" rows="3">${esc(l.notes)}</textarea></div></div>
@@ -878,13 +886,43 @@ async function openLead(id, fokus){
       <div class="g2">${f("brief_am","Brief verschickt am",l.brief_am,'type="date"')}${darfMail(l)||l.mail_am?f("mail_am","Mail verschickt am",l.mail_am,'type="date"'):""}</div></details>
       ${zu?"":`<p style="margin-top:16px"><button type="button" class="danger" id="dBlock">Firma sperren</button></p><div id="dSperr" class="hidden"></div>`}</div>`;
   D = { id, l, reiter }; D.start = Object.fromEntries([...$("dBody").querySelectorAll("[data-k]")].map(e=>[e.dataset.k, e.value.trim()]));
-  zeigReiter(reiter);
+  zeigReiter(reiter); if(mitBrief) malBrief($("dBrief"), l);
   if(!$("dlg").open) $("dlg").showModal();
   if(!gleich || fokus) $("dBody").scrollTop = 0;
   verlauf();
   if(fokus && $(fokus)) $(fokus).focus(); else if(!gleich) $("dTitle").focus();
   if(ungesehen(l)) sb.from("lead_leads").update({ landing_gesehen_at:new Date().toISOString() }).eq("id",id).then(()=>refresh(false));
 }
+// Brieftext ändern: die Vorschau schreibt beim Tippen mit, gespeichert wird beim Verlassen des Feldes
+const BF = { adr:"Anschrift", gruss:"Anrede", text:"Text" };
+function briefForm(l){
+  const b = l.brief_daten;
+  if(l.status!=="bereit" || l.brief_am) return `<div class="block"><div id="dBrief"></div></div>`;
+  return `<div class="block"><h3>Brief ändern</h3><p class="small muted">Gilt nur für diese Firma. Eine leere Zeile macht einen Absatz.</p>
+    <div><label for="b_gruss">${BF.gruss}</label><input id="b_gruss" data-b="gruss" value="${esc(b.gruss)}"></div>
+    <div><label for="b_text">${BF.text}</label><textarea id="b_text" data-b="text" rows="11">${esc(b.text)}</textarea></div>
+    <div><label for="b_adr">${BF.adr}</label><textarea id="b_adr" data-b="adr" rows="${Math.max(4,b.adr.split("\n").length)}">${esc(b.adr)}</textarea></div>
+    <p class="${b.vorher?"":"hidden"}" id="b_zurueck"><button type="button" class="sm" id="dBriefAlt">Ursprünglichen Text zurückholen</button></p></div>
+    <div class="block"><h3 style="margin-bottom:10px">So sieht er aus</h3><div id="dBrief"></div></div>`;
+}
+const briefFelder = () => Object.fromEntries([...$("dBody").querySelectorAll("[data-b]")].map(e=>[e.dataset.b, e.value.replace(/\r/g,"").trim()]));
+async function briefVorschau(){
+  const d = D; if(!d || !$("b_text")) return [];
+  const f = await malBrief($("dBrief"), { ...d.l, brief_daten:{ ...d.l.brief_daten, ...briefFelder() } });
+  if(D===d) for(const e of $("dBody").querySelectorAll("[data-b]")) fehler(e, f.find(x=>x[0]===e.dataset.b)?.[1]);
+  return f;
+}
+async function briefSpeichern(neu){
+  const d = D, alt = d.l.brief_daten, w = neu || briefFelder(); if(Object.keys(BF).every(k=>w[k]===alt[k])) return;
+  if(!neu && (await briefVorschau()).length) return toast("Noch nicht gespeichert, schau auf den roten Hinweis");
+  const vorher = alt.vorher || { adr:alt.adr, gruss:alt.gruss, text:alt.text }, b = { ...alt, ...w, vorher };
+  if(Object.keys(BF).every(k=>b[k]===vorher[k])) delete b.vorher;
+  if(!await updateLead(d.id, { brief_daten:b })) return;
+  d.l.brief_daten = b; const x = S.leads.find(x=>x.id===d.id); if(x){ x.brief_daten = b; if(S.blatt===d.id && $("blattBild")) malBrief($("blattBild"), x); }
+  if(D===d && $("b_zurueck")){ $("b_zurueck").classList.toggle("hidden", !b.vorher); if(neu){ for(const e of $("dBody").querySelectorAll("[data-b]")) e.value = b[e.dataset.b]; briefVorschau(); } }
+  toast(neu ? "Der ursprüngliche Text ist wieder da" : "Brief gespeichert");
+}
+let briefT; $("dBody").addEventListener("input", e => { if(e.target.dataset.b){ clearTimeout(briefT); briefT = setTimeout(briefVorschau, 250); } });
 function zeigReiter(k){ D.reiter = k; for(const b of $("dBody").querySelectorAll("[data-reiter]")){ const an = b.dataset.reiter===k; b.setAttribute("aria-selected", an); b.tabIndex = an?0:-1; $("p-"+b.dataset.reiter).classList.toggle("hidden", !an); } }
 $("dBody").addEventListener("keydown", e => { const b = e.target.closest("[data-reiter]"); if(!b || !/^Arrow(Left|Right)$/.test(e.key)) return; const L = [...b.parentNode.children], n = L[(L.indexOf(b)+(e.key==="ArrowRight"?1:L.length-1))%L.length]; zeigReiter(n.dataset.reiter); n.focus(); });
 function fehler(el, text){ el.parentNode.querySelector(".err")?.remove(); el.toggleAttribute("aria-invalid", false); if(!text) return; el.setAttribute("aria-invalid","true"); const p = document.createElement("p"); p.className = "err"; p.role = "alert"; p.textContent = text; el.after(p); }
@@ -910,7 +948,7 @@ async function feld(el){
   }
   toast(patch.next_on && k==="next_text" ? "Gespeichert für morgen. Anderes Datum?" : "Gespeichert"); refresh(false);
 }
-$("dBody").addEventListener("change", e => { if(e.target.dataset.k) feld(e.target); });
+$("dBody").addEventListener("change", e => { if(e.target.dataset.k) feld(e.target); if(e.target.dataset.b){ clearTimeout(briefT); S.bl = briefSpeichern(); } });
 async function verlauf(){
   const id = D?.id; if(!id) return;
   const [a, b] = await Promise.all([
@@ -949,6 +987,8 @@ $("dlg").addEventListener("click", async e => {
   if(d.art){ for(const b of $("dArt").children) b.setAttribute("aria-pressed", b===t); return; }
   if(d.del){ if(!confirm("Diesen Eintrag löschen?")) return; await sb.from("lead_activity").delete().eq("id",d.del); return verlauf(); }
   if(t.id==="dMail") return mailOeffnen(l.landing_mail||l.contact_email, "", "");
+  if(t.id==="dDruck") return briefOeffnen(l);
+  if(t.id==="dBriefAlt") return briefSpeichern(l.brief_daten.vorher);
   if(t.id==="dBlock") return sperrFrage(l);
   if(t.id==="dRedo"){ if(await updateLead(D.id, { status:"neu", attempts:0, locked_until:null })){ dZu(); toast("Wird beim nächsten Durchlauf neu geprüft"); refresh(false); } return; }
   if(t.id==="dLog"){
