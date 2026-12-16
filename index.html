@@ -384,7 +384,7 @@ const money = n => `${Number(n||0).toLocaleString("de-DE",{minimumFractionDigits
 const stars = l => l.reviews!=null ? `${l.rating?`★ ${String(l.rating).replace(".",",")} · `:""}${l.reviews} Bewertungen` : "prüft Claude";
 const scoreTag = s => s==null ? "–" : `<span class="score ${s>30?"hi":""}">${s<=15?"kaum aktiv":s<=30?"wenig aktiv":s<=50?"teils aktiv":"aktiv"} · ${s}/100</span>`;
 const ANT = { schon:"hat sich schon mit Social Media beschäftigt", kein_thema:"Social Media war bisher kein Thema" };
-const WUN = { termin:"Telefontermin gebucht", mail:"will dir selbst eine Mail schreiben", anruf:"möchte angerufen werden" };
+const WUN = { termin:"Termin gebucht", mail:"hat dir eine Nachricht geschrieben (liegt in deinen Mails)", anruf:"möchte angerufen werden" };
 const tagOf = d => new Date(d).toLocaleDateString("sv-SE");   // JJJJ-MM-TT in Ortszeit
 const heute = () => tagOf(Date.now());
 const datum = d => new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});
