@@ -272,14 +272,14 @@ button.link:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 
       <div class="now">
         <div><h1 id="nowTitle">Einen Moment …</h1><p class="muted" id="nowSub"></p></div>
-        <div class="row"><button class="pri" id="goReady">Mails ansehen</button><button id="goFind">Firmen suchen</button></div>
+        <div class="row"><button class="pri" id="goReady">Nachrichten ansehen</button><button id="goFind">Firmen suchen</button></div>
       </div>
 
       <div class="pipe" id="pipe">
         <div class="st" data-st="find" style="--n:0"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span><b>0</b><strong>Gefunden</strong><p></p></div>
         <div class="st" data-st="check" style="--n:1"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg></span><b>0</b><strong>Geprüft</strong><p></p></div>
         <div class="st" data-st="fit" style="--n:2"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></svg></span><b>0</b><strong>Passt zu dir</strong><p></p></div>
-        <div class="st" data-st="mail" style="--n:3"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg></span><b>0</b><strong>Mail fertig</strong><p></p></div>
+        <div class="st" data-st="mail" style="--n:3"><span class="flow" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg></span><b>0</b><strong>Nachricht fertig</strong><p></p></div>
         <div class="st you" data-st="you" style="--n:4"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c.6-4.200 3.600-6.500 7.500-6.500s6.900 2.300 7.500 6.500"/></svg></span><b>0</b><strong>Von dir verschickt</strong><p></p></div>
       </div>
 
@@ -329,7 +329,7 @@ button.link:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
     </section>
 
     <section id="t-ready" class="hidden">
-      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Mails und Briefe. Hier wird nichts automatisch verschickt. Erst wenn du selbst gesendet hast, auf „Mail verschickt“ oder „Brief verschickt“ klicken.</p></div>
+      <div class="page-head"><h1>Nachrichten</h1><p class="muted">Fertige Briefe. Hier wird nichts automatisch verschickt. Erst wenn der Brief in der Post ist, auf „Brief verschickt“ klicken. Mails gehen erst, wenn eine Firma sich gemeldet hat.</p></div>
       <div class="filters"><input id="rq" type="search" placeholder="Suchen: Name, Stadt …" aria-label="Nachrichten durchsuchen"><select id="rb" aria-label="Branche"><option value="">Alle Branchen</option></select></div>
       <div class="bulk" id="bulk"><label class="check"><input type="checkbox" id="selAll"> Alle auswählen</label><span class="n small" id="selN"></span><button class="sm" id="bulkPdf">Briefe als PDF</button><button class="sm" id="bulkSent">Briefe verschickt</button></div>
       <div id="readyList"></div>
@@ -474,6 +474,8 @@ const datum = d => new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"sho
 const wann = l => `${l.next_on===heute()?"Heute":datum(l.next_on)}${l.next_time?", "+l.next_time.slice(0,5):""}`;
 const antwortAm = l => [l.landing_antwort_at,l.landing_wunsch_at].filter(Boolean).sort((a,b)=>new Date(a)-new Date(b)).pop();
 const antwortText = l => [ANT[l.landing_antwort], WUN[l.landing_wunsch]].filter(Boolean).join(", ");
+// Kalte Werbemails sind ohne Einwilligung verboten (§ 7 UWG): Mail erst, wenn die Firma sich gemeldet hat
+const darfMail = l => !["gesperrt","verloren","aussortiert"].includes(l.status) && (["antwort","gespraech","angebot","gewonnen"].includes(l.status) || !!l.landing_wunsch_at);
 const ungesehen = l => { const a = antwortAm(l); return !!a && (!l.landing_gesehen_at || new Date(a) > new Date(l.landing_gesehen_at)); };
 const statusTag = s => `<span class="status" style="color:${ST[s]?.c}">${esc(ST[s]?.l||s)}</span>`;
 
@@ -563,8 +565,8 @@ function renderPipe(){
   put("fit", fit, "Geld da, kaum Social Media", w.check);
   put("mail", mails, ready ? `${ready} ${ready===1?"wartet":"warten"} auf dich` : "Keine wartet auf dich", false);
   put("you", sent, antw ? `${antw} ${antw===1?"hat":"haben"} geantwortet` : "Du entscheidest, was rausgeht", false);
-  $("nowTitle").textContent = ready ? `${ready} ${ready===1?"Mail wartet":"Mails warten"} auf dich` : w.find ? "Neue Firmen werden gesucht" : w.check ? "Firmen werden geprüft" : "Gerade ist nichts zu tun";
-  $("nowSub").textContent = ready ? "Lies sie durch und verschick sie selbst, wenn sie dir gefällt." : open ? `${open} Firmen sind gefunden und warten auf die Prüfung.` : "Such neue Firmen oder gib Claude Bescheid.";
+  $("nowTitle").textContent = ready ? `${ready} ${ready===1?"Nachricht wartet":"Nachrichten warten"} auf dich` : w.find ? "Neue Firmen werden gesucht" : w.check ? "Firmen werden geprüft" : "Gerade ist nichts zu tun";
+  $("nowSub").textContent = ready ? "Lies sie durch und verschick die Briefe selbst, wenn sie dir gefallen." : open ? `${open} Firmen sind gefunden und warten auf die Prüfung.` : "Such neue Firmen oder gib Claude Bescheid.";
   $("goReady").classList.toggle("hidden", !ready); $("goFind").classList.toggle("pri", !ready);
   $("progT").textContent = total ? `${done} von ${total} Firmen geprüft` : "Noch keine Firmen gefunden";
   $("progR").textContent = open ? `${open} noch offen` : "";
@@ -706,18 +708,18 @@ function leadCard(l){
       ${(l.hooks||[]).length?`<div class="small" style="margin-top:10px;font-weight:600">Aufhänger fürs Gespräch</div><ul class="hooks">${l.hooks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`:""}
     </div>
     <div class="msgbox">
-      <div class="row"><strong>E-Mail</strong><button class="sm" data-copyf="mail">Kopieren</button></div>
+      <div class="row"><strong>Mail-Entwurf</strong>${darfMail(l)?`<button class="sm" data-copyf="mail">Kopieren</button>`:`<span class="small muted">Erst nutzen, wenn die Firma sich gemeldet hat</span>`}</div>
       <input data-f="message_email_subject" value="${esc(l.message_email_subject)}" aria-label="Betreff">
       <textarea rows="7" data-f="message_email">${esc(l.message_email)}</textarea>
       <div class="row" style="margin-top:8px">
         <span class="small muted" style="margin-right:auto">Noch nicht gesendet</span>
-        ${l.contact_email?`<button data-mailto="1" title="Öffnet dein Mailprogramm mit dem Text. Senden musst du selbst.">In Mail öffnen</button>`:""}
+        ${l.contact_email && darfMail(l)?`<button data-mailto="1" title="Öffnet dein Mailprogramm mit dem Text. Senden musst du selbst.">In Mail öffnen</button>`:""}
         ${l.brief_pdf?`<button data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button>`:""}
         <button data-open="${l.id}">Details</button>
         <button class="danger" data-mark="aussortiert">Passt nicht</button>
       </div>
       <div class="row" style="justify-content:flex-end">
-        <button class="pri" data-mark="mail" title="Erst klicken, nachdem du die Mail selbst verschickt hast">Mail verschickt</button>
+        ${darfMail(l)?`<button class="pri" data-mark="mail" title="Erst klicken, nachdem du die Mail selbst verschickt hast">Mail verschickt</button>`:""}
         <button class="pri" data-mark="brief" title="Erst klicken, nachdem du den Brief abgeschickt hast">Brief verschickt</button>
       </div>
     </div>
@@ -968,12 +970,12 @@ async function openLead(id, fokus){
   const { data:l, error } = await sb.from("lead_leads").select("*").eq("id",id).maybeSingle();
   if(error || !l) return toast("Die Firma lädt gerade nicht");
   const f = (k, label, v, extra="") => `<div><label for="d_${k}">${label}</label><input id="d_${k}" data-k="${k}" value="${esc(v)}" ${extra}></div>`;
-  const tel = l.contact_phone||l.telefon, zu = l.status==="gesperrt", raus = l.brief_am||l.mail_am||l.contacted_at;
+  const tel = l.contact_phone||l.telefon, zu = l.status==="gesperrt";
   $("dTitle").textContent = l.name; $("dSub").textContent = [l.branche, l.adresse||l.stadt].filter(Boolean).join(" · ");
   const plats = (l.social?.platforms||[]).map(p=>`<tr><td>${link(p.url, p.name)}</td><td>${esc(p.follower??"?")}</td><td>${esc(p.letzter_beitrag??"?")}</td><td>${p.nutzt_video?"ja":"nein"}</td></tr>`).join("");
   $("dBody").innerHTML = `
     ${zu?`<p class="stop">Gesperrt. Bitte nicht anschreiben.<br><span class="small">${esc((l.last_error||"").replace(/^Blacklist – /,""))}</span></p>`:`<div class="quick">
-      ${tel?`<a class="btn" href="${esc(telHref(tel))}">Anrufen</a>`:""}${l.contact_email||l.landing_mail?`<button type="button" id="dMail">Mail schreiben</button>`:""}
+      ${tel?`<a class="btn" href="${esc(telHref(tel))}">Anrufen</a>`:""}${(l.contact_email||l.landing_mail) && darfMail(l)?`<button type="button" id="dMail">Mail schreiben</button>`:""}
       ${l.brief_pdf?`<button type="button" data-pdf="${esc(l.brief_pdf)}">Brief öffnen</button>`:""}
       ${l.landing_code && !["aussortiert","neu"].includes(l.status)?`<a class="btn" href="https://www.recmedia.biz/fuer/${esc(l.landing_code)}" target="_blank" rel="noopener">Ihre Seite</a>`:""}
       ${safeUrl(l.website)?`<a class="btn" href="${esc(safeUrl(l.website))}" target="_blank" rel="noopener noreferrer">Webseite</a>`:""}</div>`}
@@ -1003,10 +1005,10 @@ async function openLead(id, fokus){
       ${f("landing_mail","Persönliche E-Mail",l.landing_mail,'type="email"')}${f("website","Webseite",l.website,'inputmode="url"')}
       ${f("adresse","Adresse",l.adresse)}${f("stadt","Ort",l.stadt)}</div>
       ${l.brief_pdf && !l.brief_am?`<p class="small muted">Der fertige Brief ändert sich dadurch nicht. Sag Claude Bescheid, wenn er neu gemacht werden soll.</p>`:""}
-      <div class="grid2">${f("brief_am","Brief verschickt am",l.brief_am,'type="date"')}${f("mail_am","Mail verschickt am",l.mail_am,'type="date"')}</div>
+      <div class="grid2">${f("brief_am","Brief verschickt am",l.brief_am,'type="date"')}${darfMail(l)||l.mail_am?f("mail_am","Mail verschickt am",l.mail_am,'type="date"'):""}</div>
       <label for="dNotes">Dauerhafte Notiz</label><textarea id="dNotes" data-k="notes" rows="2">${esc(l.notes)}</textarea></section>
 
-    ${l.message_email && !zu?`<section><h3>Mail</h3>${f("message_email_subject","Betreff",l.message_email_subject)}<label for="dMsg">Text</label><textarea id="dMsg" data-k="message_email" rows="9">${esc(l.message_email)}</textarea></section>`:""}
+    ${l.message_email && !zu?`<section><h3>Mail-Entwurf</h3>${darfMail(l)?"":`<p class="small muted">Erst nutzen, wenn die Firma sich gemeldet hat. Bis dahin nur Post.</p>`}${f("message_email_subject","Betreff",l.message_email_subject)}<label for="dMsg">Text</label><textarea id="dMsg" data-k="message_email" rows="9">${esc(l.message_email)}</textarea></section>`:""}
 
     <section><details><summary><strong>Was Claude herausgefunden hat</strong></summary>
       <dl class="kv"><dt>Google</dt><dd>${stars(l)}${l.maps_url?" · "+link(l.maps_url,"Google Maps"):""}</dd><dt>Social Media</dt><dd>${scoreTag(l.social_score)} ${esc(l.social_summary)}</dd><dt>Kontakt gefunden in</dt><dd>${esc(l.contact_source||"–")}</dd>${l.last_error && !zu?`<dt>Letzter Fehler</dt><dd>${esc(l.last_error)}</dd>`:""}</dl>
@@ -1020,7 +1022,7 @@ async function openLead(id, fokus){
   if(!$("dlg").open) $("dlg").showModal();
   $("dlg").scrollTop = 0; verlauf();
   if(fokus) $(fokus)?.focus(); else $("dTitle").focus?.();
-  if($("dMail")) $("dMail").onclick = () => { const w = dWerte(), neu = !raus && w.message_email; mailOeffnen(neu ? w.contact_email||w.landing_mail : w.landing_mail||w.contact_email, neu ? w.message_email_subject : "", neu ? w.message_email : ""); };
+  if($("dMail")) $("dMail").onclick = () => { const w = dWerte(); mailOeffnen(w.landing_mail||w.contact_email, "", ""); };
   if($("dRedo")) $("dRedo").onclick = async () => { if(await updateLead(id, { status:"neu", attempts:0, locked_until:null })){ D = null; $("dlg").close(); toast("Wird beim nächsten Durchlauf neu geprüft"); refresh(false); } };
   if($("dBlock")) $("dBlock").onclick = () => sperrFrage(l);
   if(ungesehen(l)) sb.from("lead_leads").update({ landing_gesehen_at:new Date().toISOString() }).eq("id",id).then(()=>refresh(false));
