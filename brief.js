@@ -45,10 +45,11 @@ window.Brief = (() => {
     }
     return zeile;
   }
-  function umbruch(t, mm, max){ const z = []; for(const w of t.split(/\s+/).filter(Boolean)){ const l = z.length-1; if(l>=0 && breite(z[l]+" "+w, mm)<=max) z[l] += " "+w; else z.push(w); } return z; }
+  function umbruch(t, mm, max){ const z = []; for(const w of t.split(/\s+/).filter(Boolean)){ const l = z.length-1; if(l>=0 && breite(z[l]+" "+w, mm)<=max(l)) z[l] += " "+w; else z.push(w); } return z; }
   const datum = tag => "Harrislee, "+new Date(tag+"T12:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
 
   // Passt der Text nicht, wird die Schrift in kleinen Schritten etwas kleiner
+  const platz = y => y>165 ? 134 : 152;   // rechts steht ab hier das Videobild
   const GROESSEN = [[6.7,7.8,4],[6.4,7.4,3.6],[6.1,7,3.2],[5.8,6.6,2.8]];
   function satz(b, code, tag){
     const R = zufall(code+b.adr+b.gruss+b.text), aus = {}, zeile = stift(R, aus), fehler = [];
@@ -62,7 +63,7 @@ window.Brief = (() => {
     zeile(b.gruss.trim(), 25.5, 106, 6.7);
     const abs = b.text.trim().split(/\n\s*\n/).map(a=>a.split("\n").map(z=>z.trim()).filter(Boolean)).filter(a=>a.length);
     if(!abs.length) fehler.push(["text","Der Text fehlt"]);
-    let g, Z, hoehe; for(g of GROESSEN){ Z = abs.map(a=>a.flatMap(z=>umbruch(z,g[0],152))); hoehe = 117+Z.flat().length*g[1]+(Z.length-1)*g[2]; if(hoehe<=204) break; }
+    let g, Z, hoehe; for(g of GROESSEN){ hoehe = 117-g[2]; Z = abs.map(a=>{ hoehe += g[2]; return a.flatMap(z=>{ const ab = hoehe, u = umbruch(z,g[0],i=>platz(ab+i*g[1])); hoehe += u.length*g[1]; return u; }); }); if(hoehe<=204) break; }
     if(hoehe>204) fehler.push(["text","Der Text ist zu lang für eine Seite. Kürze ihn etwas."]);
     let y = 117; for(const a of Z){ for(const z of a){ if(y<250) zeile(z, 25+R.uni(-.5,1.5), y, g[0]*R.uni(.98,1.025)); y += g[1]*R.uni(.97,1.03); } y += g[2]; }
     for(const k of ["adr","gruss","text"]){ const f = [...new Set([...b[k]].filter(c=>!G[c] && !/\s/.test(c)))]; if(f.length) fehler.push([k,`Das kann die Handschrift nicht: ${f.join(" ")}`]); }

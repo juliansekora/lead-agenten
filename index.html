@@ -326,7 +326,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)
 </form></dialog>
 <div id="toast" class="toast" role="status"></div>
 
-<script src="brief.js?v=2"></script>
+<script src="brief.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" integrity="sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2" crossorigin="anonymous"></script>
 <script>
 {
@@ -550,7 +550,7 @@ $("selAll").addEventListener("click", e => { for(const l of readySicht()) e.targ
 $("readyList").addEventListener("change", e => { const c = e.target.closest("[data-sel]"); if(c){ c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); auswahl(); } });
 // Vorlagen mit Bildern, Logo und einer Zeichnung je Branche, liegen geschützt im Speicher und werden nur einmal geladen
 const motiv = l => l.brief_daten?.motiv || "film";
-const vorlage = (art, m) => (S[`v_${art}_${m}`] ??= sb.storage.from("briefe").download(`vorlage/brief-${m}.${art}`).then(({ data, error }) => { if(error) throw new Error("Die Briefvorlage lädt gerade nicht"); return data; }).catch(e => { S[`v_${art}_${m}`] = null; throw e; }));
+const vorlage = (art, m) => (S[`v_${art}_${m}`] ??= sb.storage.from("briefe").download(`vorlage/brief2-${m}.${art}`).then(({ data, error }) => { if(error) throw new Error("Die Briefvorlage lädt gerade nicht"); return data; }).catch(e => { S[`v_${art}_${m}`] = null; throw e; }));
 const vorlagenFuer = async L => Object.fromEntries(await Promise.all([...new Set(L.map(motiv))].map(async m => [m, await (await vorlage("pdf", m)).arrayBuffer()])));
 const briefTag = l => l.brief_am || heute();          // gedruckt wird immer mit dem Datum von heute
 async function malBrief(box, l){
