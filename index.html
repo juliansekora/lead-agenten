@@ -326,7 +326,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)
 </form></dialog>
 <div id="toast" class="toast" role="status"></div>
 
-<script src="brief.js?v=1"></script>
+<script src="brief.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" integrity="sha384-2DeuFKyqIlpZfFmj+jl/+IbM3DwDM4vGKsvK0fI32E0ZDt24W33hB6pka4RAdbz2" crossorigin="anonymous"></script>
 <script>
 {
@@ -548,15 +548,17 @@ function auswahl(){
 $("rq").addEventListener("input", ()=>zeigReady()); $("rb").addEventListener("change", ()=>zeigReady());
 $("selAll").addEventListener("click", e => { for(const l of readySicht()) e.target.dataset.alle ? S.sel.delete(l.id) : S.sel.add(l.id); zeigReady(); });
 $("readyList").addEventListener("change", e => { const c = e.target.closest("[data-sel]"); if(c){ c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); auswahl(); } });
-// Vorlage mit Bildern und Logo, liegt geschützt im Speicher und wird nur einmal geladen
-const vorlage = art => (S["v_"+art] ??= sb.storage.from("briefe").download(`vorlage/brief-1.${art}`).then(({ data, error }) => { if(error) throw new Error("Die Briefvorlage lädt gerade nicht"); return data; }).catch(e => { S["v_"+art] = null; throw e; }));
+// Vorlagen mit Bildern, Logo und einer Zeichnung je Branche, liegen geschützt im Speicher und werden nur einmal geladen
+const motiv = l => l.brief_daten?.motiv || "film";
+const vorlage = (art, m) => (S[`v_${art}_${m}`] ??= sb.storage.from("briefe").download(`vorlage/brief-${m}.${art}`).then(({ data, error }) => { if(error) throw new Error("Die Briefvorlage lädt gerade nicht"); return data; }).catch(e => { S[`v_${art}_${m}`] = null; throw e; }));
+const vorlagenFuer = async L => Object.fromEntries(await Promise.all([...new Set(L.map(motiv))].map(async m => [m, await (await vorlage("pdf", m)).arrayBuffer()])));
 const briefTag = l => l.brief_am || heute();          // gedruckt wird immer mit dem Datum von heute
 async function malBrief(box, l){
   try{
-    const [bild] = await Promise.all([vorlage("jpg"), Brief.laden()]);
-    S.vUrl ??= URL.createObjectURL(bild);
+    const [bild] = await Promise.all([vorlage("jpg", motiv(l)), Brief.laden()]);
+    const url = (S.vUrl ??= {})[motiv(l)] ??= URL.createObjectURL(bild);
     const s = Brief.svg(l.brief_daten, l.landing_code, briefTag(l));
-    box.innerHTML = `<div class="seite" role="img" aria-label="Brief an ${esc(l.name)}"><img src="${S.vUrl}" alt="">${s.bild}</div>`;
+    box.innerHTML = `<div class="seite" role="img" aria-label="Brief an ${esc(l.name)}"><img src="${url}" alt="">${s.bild}</div>`;
     return s.fehler;
   }catch(e){ box.innerHTML = `<p class="muted">${esc(e.message||"Der Brief lädt gerade nicht")}</p>`; return []; }
 }
@@ -582,8 +584,8 @@ async function druckeBriefe(){
     const { data, error } = await sb.from("lead_leads").select("id,name,landing_code,brief_daten").in("id",ids).eq("status","bereit").order("name");
     if(error) throw new Error("Die Briefe laden gerade nicht");
     const mit = data.filter(l=>l.brief_daten); if(!mit.length) throw new Error("Für diese Firmen gibt es noch keinen Brief");
-    const [v] = await Promise.all([vorlage("pdf"), Brief.laden(), ladePdfLib()]);
-    speichern(await Brief.pdf(await v.arrayBuffer(), mit, heute(), i => text(`${i} von ${mit.length} …`)), `Briefe ${heute()} (${mit.length}).pdf`);
+    const [v] = await Promise.all([vorlagenFuer(mit), Brief.laden(), ladePdfLib()]);
+    speichern(await Brief.pdf(v, mit, heute(), i => text(`${i} von ${mit.length} …`)), `Briefe ${heute()} (${mit.length}).pdf`);
     toast(`PDF mit ${mz(mit.length,"Brief","Briefen")} liegt in deinen Downloads${mit.length<ids.length?`, ${ids.length-mit.length} ohne Brief`:""}`);
   }catch(e){ toast(e.message||"Das hat nicht geklappt"); }
   finally{ S.druckt = false; text("PDF erstellen"); auswahl(); }
@@ -814,8 +816,8 @@ async function briefOeffnen(l){
   const w = window.open("", "_blank");
   try{
     await S.bl;
-    const [v] = await Promise.all([vorlage("pdf"), Brief.laden(), ladePdfLib()]);
-    const url = URL.createObjectURL(await Brief.pdf(await v.arrayBuffer(), [l], briefTag(l)));
+    const [v] = await Promise.all([vorlagenFuer([l]), Brief.laden(), ladePdfLib()]);
+    const url = URL.createObjectURL(await Brief.pdf(v, [l], briefTag(l)));
     if(w) w.location.href = url; else location.href = url; setTimeout(()=>URL.revokeObjectURL(url), 600000);
   }catch(e){ w?.close(); toast(e.message||"Der Brief lässt sich gerade nicht öffnen"); }
 }

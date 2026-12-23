@@ -78,13 +78,14 @@ window.Brief = (() => {
   const alles = (b, code, tag) => { const s = satz(b, code, tag); return { farben:[...s.farben, ["#000000", qrPfad(b.qr)]], fehler:s.fehler }; };
   function svg(b, code, tag){ const s = alles(b, code, tag); return { bild:`<svg viewBox="0 0 210 297" aria-hidden="true">${s.farben.map(([f,d])=>`<path fill="${f}" d="${d}"/>`).join("")}</svg>`, fehler:s.fehler }; }
 
-  // Alle Briefe in eine PDF. Die Vorlage steckt nur einmal darin, deshalb bleibt die Datei klein.
-  async function pdf(vorlage, L, tag, weiter){
-    const P = window.PDFLib, aus = await P.PDFDocument.create(), [v] = await aus.embedPdf(vorlage); let i = 0;
+  // Alle Briefe in eine PDF. Jede Vorlage steckt nur einmal darin, deshalb bleibt die Datei klein.
+  async function pdf(vorlagen, L, tag, weiter){
+    const P = window.PDFLib, aus = await P.PDFDocument.create(), V = {}; let i = 0;
+    for(const [m,d] of Object.entries(vorlagen)) [V[m]] = await aus.embedPdf(d);
     aus.setTitle(L.length===1 ? "Brief "+L[0].name : `Briefe ${tag}`);
     for(const l of L){
       const s = alles(l.brief_daten, l.landing_code, tag); if(s.fehler.length) throw new Error(`${l.name}: ${s.fehler[0][1]}`);
-      const p = aus.addPage([595.28,841.89]); p.drawPage(v,{x:0,y:0,width:595.28,height:841.89});
+      const p = aus.addPage([595.28,841.89]); p.drawPage(V[l.brief_daten.motiv||"film"],{x:0,y:0,width:595.28,height:841.89});
       for(const [f,d] of s.farben) p.drawSvgPath(d,{x:0,y:841.89,scale:PT,color:P.rgb(...[1,3,5].map(j=>parseInt(f.slice(j,j+2),16)/255)),borderWidth:0});
       weiter?.(++i); if(i%5===0) await new Promise(r=>setTimeout(r));
     }
